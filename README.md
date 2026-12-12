@@ -4,17 +4,17 @@
 
 **Windows x64** · **v1.8.2** · [Türkçe](#türkçe) / [English](#english)
 
-[**⬇ Windows x64 · İndir / Download**](https://github.com/uauaua11a-sketch/JHXlauncher/releases/download/v1.8.2/JHX-v1.8.2-Windows-x64.zip)　•　[Kaynak ve lisans / Source and license](https://github.com/uauaua11a-sketch/JHXlauncher/releases/download/v1.8.2/JHX-v1.8.2-source-and-license.zip)　•　[Releases](https://github.com/uauaua11a-sketch/JHXlauncher/releases)
+[**⬇ Windows x64 · İndir / Download**](https://github.com/JHXProject/JHXlauncher/releases/download/v1.8.2/JHX-v1.8.2-Windows-x64.zip)　•　[Kaynak ve lisans / Source and license](https://github.com/JHXProject/JHXlauncher/releases/download/v1.8.2/JHX-v1.8.2-source-and-license.zip)　•　[Releases](https://github.com/JHXProject/JHXlauncher/releases)
 
 </div>
 
 ## Türkçe
 
-JHXlauncher ile  için grafik profili seçebilir, shader hazırlayabilir ve ana kaydınızı değiştirmeden farklı kayıt anlarını deneyebilirsiniz. **Oyun dosyaları pakete dahil değildir.** Kendi uyumlu oyun kurulumunuz gerekir.
+JHXlauncher ile grafik profili seçebilir, shader hazırlayabilir ve ana kaydınızı değiştirmeden farklı kayıt anlarını deneyebilirsiniz. **Oyun dosyaları pakete dahil değildir.** Kendi uyumlu oyun kurulumunuz gerekir.
 
 ### İlk çalıştırma
 
-1. [Windows x64 paketini](https://github.com/uauaua11a-sketch/JHXlauncher/releases/download/v1.8.2/JHX-v1.8.2-Windows-x64.zip) indirin. ZIP içindeki **JHX** klasörünün tamamını yazma izniniz olan bir konuma çıkarın.
+1. [Windows x64 paketini](https://github.com/JHXProject/JHXlauncher/releases/download/v1.8.2/JHX-v1.8.2-Windows-x64.zip) indirin. ZIP içindeki **JHX** klasörünün tamamını yazma izniniz olan bir konuma çıkarın.
 2. `JHXlauncher.exe` dosyasını açın. **Kurulum → Göz at** ile `game_scarlett_master.exe` dosyanızı seçin.
 3. Sisteminiz için önerilen profili inceleyin. İlk denemede kare üretimini kapalı tutun ve **Başlat**’a basın.
 
@@ -39,11 +39,11 @@ JHXlauncher ile  için grafik profili seçebilir, shader hazırlayabilir ve ana 
 
 ## English
 
-Use JHXlauncher to configure graphics for, prepare shaders and try different saves while keeping your main playthrough separate. **Game files are not included.** You need your own compatible installation.
+Use JHXlauncher to configure graphics, prepare shaders and try different saves while keeping your main playthrough separate. **Game files are not included.** You need your own compatible installation.
 
 ### Quick start
 
-1. [Download the Windows x64 package](https://github.com/uauaua11a-sketch/JHXlauncher/releases/download/v1.8.2/JHX-v1.8.2-Windows-x64.zip) and extract the entire **JHX** folder to a writable location.
+1. [Download the Windows x64 package](https://github.com/JHXProject/JHXlauncher/releases/download/v1.8.2/JHX-v1.8.2-Windows-x64.zip) and extract the entire **JHX** folder to a writable location.
 2. Run `JHXlauncher.exe` and select **EN**. Open **Setup → Browse** and select your `game_scarlett_master.exe` file.
 3. Review the recommended profile. Leave frame generation off for your first run and select **Launch**.
 
@@ -68,7 +68,7 @@ Use JHXlauncher to configure graphics for, prepare shaders and try different sav
 
 ### Kaynak kodu ve lisans / Source and license
 
-[**JHX-v1.8.2-source-and-license.zip**](https://github.com/uauaua11a-sketch/JHXlauncher/releases/download/v1.8.2/JHX-v1.8.2-source-and-license.zip)
+[**JHX-v1.8.2-source-and-license.zip**](https://github.com/JHXProject/JHXlauncher/releases/download/v1.8.2/JHX-v1.8.2-source-and-license.zip)
 
 Launcher ve değiştirilmiş LarpCeption motorunun kaynak kodları ile lisans yukarıdaki pakettedir. Derleme adımları ve üçüncü taraf bildirimleri için Windows paketindeki `README.txt` dosyasına bakın.
 
