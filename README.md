@@ -10,7 +10,7 @@
 
 ## Türkçe
 
-JHXlauncher ile GTA VI için grafik profili seçebilir, shader hazırlayabilir ve ana kaydınızı değiştirmeden farklı kayıt anlarını deneyebilirsiniz. **Oyun dosyaları pakete dahil değildir.** Kendi uyumlu oyun kurulumunuz gerekir.
+JHXlauncher ile  için grafik profili seçebilir, shader hazırlayabilir ve ana kaydınızı değiştirmeden farklı kayıt anlarını deneyebilirsiniz. **Oyun dosyaları pakete dahil değildir.** Kendi uyumlu oyun kurulumunuz gerekir.
 
 ### İlk çalıştırma
 
@@ -39,7 +39,7 @@ JHXlauncher ile GTA VI için grafik profili seçebilir, shader hazırlayabilir v
 
 ## English
 
-Use JHXlauncher to configure graphics for GTA VI, prepare shaders and try different saves while keeping your main playthrough separate. **Game files are not included.** You need your own compatible installation.
+Use JHXlauncher to configure graphics for, prepare shaders and try different saves while keeping your main playthrough separate. **Game files are not included.** You need your own compatible installation.
 
 ### Quick start
 
