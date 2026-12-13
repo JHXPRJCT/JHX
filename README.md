@@ -2,39 +2,41 @@
 
 # JHXlauncher
 
-**Windows x64** · **v4 Hotfix** · [Türkçe](#türkçe) / [English](#english)
+**Windows x64** · **v1.2** · [Türkçe](#türkçe) / [English](#english)
 
-[**⬇ Tam paket / Full install**](https://github.com/JHXProject/JHXlauncher/releases/download/v4/JHX-v4-Windows-x64.zip)　•　[**v3 → v4 Update**](https://github.com/JHXProject/JHXlauncher/releases/download/v4/JHX-v4-Update.zip)　•　[Kaynak ve lisans / Source and license](https://github.com/JHXProject/JHXlauncher/releases/download/v4/JHX-v4-source-and-license.zip)　•　[Releases](https://github.com/JHXProject/JHXlauncher/releases)
+[**⬇ Tam paket / Full install**](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-Windows-x64.zip)　•　[**v4 → v1.2 Update**](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-Update.zip)　•　[Kaynak ve lisans / Source and license](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-source-and-license.zip)　•　[Releases](https://github.com/JHXPRJCT/JHXlauncher/releases)
 
 </div>
 
-## v4 Hotfix · Türkçe
+## v1.2 · Türkçe
 
-- **Kayıt ve Shader** sekmesinin üstünde kayıt klasörünü ve önbellek kökünü ayrı ayrı seçip **Yolları uygula**’ya basın. Oyun yeni dosyaları bu konumlara yazar. Seçimler tüm profillerde kalır.
-- Önbellek listesi, shader hazırlama ve temizleme işlemleri seçtiğiniz kökü kullanır. JHX burada `shaders`, `pipelines`, `dstorage` ve `images` klasörlerini oluşturur.
-- Eski dosyalar yerinde kalır. Mevcut verileri kopyalamak için **Tek seferlik aktarım** bölümünü kullanın. Geri dönmek için **Varsayılan → Yolları uygula**’yı seçin.
-- JHXlauncher’ın yeni simgesi Windows’ta ve kısayollarda görünür.
+**v1.2, v4 Hotfix’ten sonra yayımlanan yeni ana sürümdür.** Sürüm numaralandırması değişti. v4 kullanıyorsanız yalnızca Update paketini indirmeniz yeterli.
 
-**v3’ten güncelleme** · Oyunu ve launcher’ı kapatın. `JHX-v4-Update.zip` içeriğini doğrudan `JHXlauncher.exe` bulunan klasöre çıkarın. `JHXlauncher.exe`, `bin/JHX.exe` ve `README.txt` dosyalarının üzerine yazmayı onaylayın. Ayarlarınız ve kayıtlarınız korunur.
+- **Anlık T-pose düzeltmesi.** Karakterin duruşu değiştiğinde bazen bir kare boyunca eski animasyon verisi kullanılıyordu. Motor artık kareyi önceden hazırladıktan sonra değişen tampon bağlantılarını ilk çizim gönderiminden önce yeniden kontrol ediyor. Ön hazırlık açık kalıyor ve tüm liste ikinci kez taranmıyor. Bu düzeltme otomatik çalışıyor.
+- **Gece ışık titremesi.** Kamera dönerken araç, yol veya köprü ayaklarında ışık birden değişiyorsa **Grafik → Gece ışık titremesi → Azalt (deneysel)** seçeneğini açıp oyunu yeniden başlatın. Aydınlatma ve küresel aydınlatma için Düşük veya Varsayılan seçiliyse Orta uygulanır. Yüksek ve Ultra korunur.
+- **Performans ve geri dönüş.** Gece seçeneği varsayılan olarak kapalıdır. GPU yükü artarsa kapatıp oyunu yeniden başlatın. Profilinizdeki önceki değerler geri gelir. Oyun zaten Orta kullanıyorsa görüntü değişmeyebilir. Çözünürlük, FPS sınırı ve kare üretimi ayarlarınız değişmez.
 
-**İlk kurulum** · `JHX-v4-Windows-x64.zip` paketini çıkarıp JHX klasöründeki `JHXlauncher.exe` dosyasını açın.
+**v4’ten güncelleme** · Oyunu ve launcher’ı kapatın. `JHX-v1.2-Update.zip` içeriğini doğrudan `JHXlauncher.exe` bulunan klasöre çıkarın. `JHXlauncher.exe`, `bin/JHX.exe` ve `README.txt` dosyalarını değiştirin. Kayıtlar ve mevcut önbellek korunur. Eski shader ZIP’leri sürüm kontrolünden geçmeyebilir.
 
-## v4 Hotfix · English
+**İlk kurulum** · `JHX-v1.2-Windows-x64.zip` dosyasını çıkarıp JHX klasöründeki `JHXlauncher.exe` dosyasını açın.
 
-- At the top of **Saves & Shaders**, choose separate save and cache folders and click **Apply paths**. The game writes new files to these locations across all profiles.
-- The cache list, shader preparation and cache cleanup now use the selected root. JHX creates `shaders`, `pipelines`, `dstorage` and `images` there.
-- Existing files stay in place. Use **One-time import** to copy existing data. Select **Default → Apply paths** to restore the original locations.
-- JHXlauncher has a new Windows app and shortcut icon.
+## v1.2 · English
 
-**Updating from v3** · Close the game and launcher. Extract `JHX-v4-Update.zip` directly into the folder containing `JHXlauncher.exe`. Replace `JHXlauncher.exe`, `bin/JHX.exe` and `README.txt` when prompted. Your settings and saves are preserved.
+**v1.2 is the new main release following v4 Hotfix.** The version numbering has changed. If you have v4, you only need the Update package.
 
-**First install** · Extract `JHX-v4-Windows-x64.zip` and open `JHXlauncher.exe` in the JHX folder.
+- **Brief T-pose fix.** A character changing pose could be drawn with stale animation data for one frame. Before the first draw submission, the engine now rechecks buffer bindings that changed after frame preparation. It keeps background preparation enabled and avoids a second full scan. This fix runs automatically.
+- **Night light flicker.** If lighting on cars, roads or bridge pillars changes abruptly as you rotate the camera, choose **Graphics → Night light flicker → Reduce (experimental)** and restart the game. This sets lighting and global illumination to Medium when set to Low or Default. High and Ultra stay unchanged.
+- **Performance and rollback.** The night option is off by default. If GPU load increases, turn it off and restart to restore your previous profile values. You may see no change if the game already uses Medium. Resolution, FPS cap and frame generation settings stay unchanged.
+
+**Updating from v4** · Close the game and launcher. Extract `JHX-v1.2-Update.zip` directly into the folder containing `JHXlauncher.exe`. Replace `JHXlauncher.exe`, `bin/JHX.exe` and `README.txt`. Your saves and existing cache stay in place. Older shader ZIPs may fail the version check.
+
+**First install** · Extract `JHX-v1.2-Windows-x64.zip` and open `JHXlauncher.exe` in the JHX folder.
 
 ## Hızlı başlangıç · Quick start
 
 | Adım | Türkçe | English |
 | :---: | --- | --- |
-| **1** | [Windows x64 ZIP’ini indirin](https://github.com/JHXProject/JHXlauncher/releases/download/v4/JHX-v4-Windows-x64.zip) ve **Tümünü ayıkla**’yı seçin. | [Download the Windows x64 ZIP](https://github.com/JHXProject/JHXlauncher/releases/download/v4/JHX-v4-Windows-x64.zip) and choose **Extract All**. |
+| **1** | [Windows x64 ZIP’ini indirin](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-Windows-x64.zip) ve **Tümünü ayıkla**’yı seçin. | [Download the Windows x64 ZIP](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-Windows-x64.zip) and choose **Extract All**. |
 | **2** | Çıkardığınız **JHX** klasöründe `JHXlauncher.exe` dosyasına çift tıklayın. | Open the extracted **JHX** folder, double-click `JHXlauncher.exe` and select **EN**. |
 | **3** | **Oyun seç**’e tıklayın. Kendi oyun klasörünüzden aşağıdaki dosyayı seçin. | Click **Select game** and choose the file shown below from your own game folder. |
 | **4** | **Oyna → ▶ Başlat** ile oyuna girin. | Choose **Play → ▶ Launch** to start the game. |
@@ -50,7 +52,7 @@ JHXlauncher ile grafik profili seçebilir, shader hazırlayabilir ve ana kaydın
 
 ### İlk kurulum ve oyuna giriş
 
-1. **Doğru paketi indirin.** [Releases](https://github.com/JHXProject/JHXlauncher/releases/tag/v4) sayfasında **Assets** bölümünü açın. `JHX-v4-Windows-x64.zip` dosyasını seçin. Launcher’ı çalıştırmak için kaynak kodu indirmeniz gerekmez.
+1. **Doğru paketi indirin.** [Releases](https://github.com/JHXPRJCT/JHXlauncher/releases/tag/v1.2) sayfasında **Assets** bölümünü açın. `JHX-v1.2-Windows-x64.zip` dosyasını seçin. Launcher’ı çalıştırmak için kaynak kodu indirmeniz gerekmez.
 2. **Klasörün tamamını çıkarın.** ZIP’e sağ tıklayıp **Tümünü ayıkla**’yı seçin. Belgeler gibi yazma izniniz olan bir konum kullanın. `bin` klasörünü ve launcher’ı bir arada tutun.
 3. **Launcher’ı açın.** Çıkardığınız klasörde `JHXlauncher.exe` dosyasına çift tıklayın. Windows dosya uzantılarını gizliyorsa adı **JHXlauncher** olarak görünür.
 4. **Oyunu bağlayın.** **Oyun seç**’e basın. Kendi oyun kurulumunuzdaki `game_scarlett_master.exe` dosyasını seçip **Aç**’a tıklayın. Düğme **▶ Başlat** olarak değişir. Oyun klasörünü taşırsanız **Kurulum → Göz at** ile yeni konumu seçin.
@@ -75,6 +77,10 @@ JHX/
 - **İlk açılışta takılma olursa** yeni sahnelerde shader derlemesi sürebilir. Sorun tekrarlanırsa **Oturumlar** sekmesini ve `logs` klasöründeki son günlüğü kontrol edin.
 
 </details>
+
+### Kayıt ve shader klasörleri
+
+**Kayıt ve Shader** sekmesinde kayıt klasörünü ve önbellek kökünü seçip **Yolları uygula**’ya basın. Bu konumlar tüm profillerde kullanılır. Eski dosyalar yerinde kalır. Geri dönmek için **Varsayılan → Yolları uygula**’yı seçin.
 
 ### Tek seferlik aktarım
 
@@ -112,7 +118,7 @@ Use JHXlauncher to configure graphics, prepare shaders and try different saves w
 
 ### Setup and first launch
 
-1. **Choose the Windows package.** Open **Assets** on the [release page](https://github.com/JHXProject/JHXlauncher/releases/tag/v4) and download `JHX-v4-Windows-x64.zip`. You can run the launcher without downloading the source code.
+1. **Choose the Windows package.** Open **Assets** on the [release page](https://github.com/JHXPRJCT/JHXlauncher/releases/tag/v1.2) and download `JHX-v1.2-Windows-x64.zip`. You can run the launcher without downloading the source code.
 2. **Extract the entire folder.** Right-click the ZIP, choose **Extract All** and select a writable location such as Documents. Keep the launcher and its `bin` folder together.
 3. **Open the launcher.** Double-click `JHXlauncher.exe` in the extracted folder and select **EN**. If Windows hides file extensions, look for **JHXlauncher**.
 4. **Connect your game.** Click **Select game**, browse to `game_scarlett_master.exe` in your own installation and click **Open**. The button changes to **▶ Launch**. If you move the game later, use **Setup → Browse** to update the path.
@@ -137,6 +143,10 @@ JHX/
 - **Stuttering on first launch?** New scenes may still need shader compilation. If stuttering persists, check **Sessions** and the latest file in `logs`.
 
 </details>
+
+### Save and shader folders
+
+In **Saves & Shaders**, choose the save folder and cache root, then click **Apply paths**. All profiles use these locations. Existing files stay in place. Select **Default → Apply paths** to restore the original locations.
 
 ### One-time import
 
@@ -170,7 +180,7 @@ JHX copies the files into its own folder and leaves the source intact.
 
 ### Kaynak kodu ve lisans / Source and license
 
-[**JHX-v4-source-and-license.zip**](https://github.com/JHXProject/JHXlauncher/releases/download/v4/JHX-v4-source-and-license.zip)
+[**JHX-v1.2-source-and-license.zip**](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-source-and-license.zip)
 
 Launcher ve değiştirilmiş LarpCeption motorunun kaynak kodları ile lisans yukarıdaki pakettedir. Derleme adımları ve üçüncü taraf bildirimleri için Windows paketindeki `README.txt` dosyasına bakın.
 
