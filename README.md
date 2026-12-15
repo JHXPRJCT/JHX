@@ -1,42 +1,24 @@
-<div align="center">
+# JHX
 
-# JHXlauncher
+**Windows x64 · v1.3.2**　 [Türkçe](#türkçe) · [English](#english) · [Sürüm notları / Release notes](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.2)
 
-**Windows x64** · **v1.2** · [Türkçe](#türkçe) / [English](#english)
+[**Tam kurulum / Full install**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.2/JHX-v1.3.2-Windows-x64.zip) · [**Güncelleme / Update**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.2/JHX-v1.3.2-Update.zip) · [Kaynak ve lisans / Source and license](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.2/JHX-v1.3.2-source-and-license.zip)
 
-[**⬇ Tam paket / Full install**](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-Windows-x64.zip)　•　[**v4 → v1.2 Update**](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-Update.zip)　•　[Kaynak ve lisans / Source and license](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-source-and-license.zip)　•　[Releases](https://github.com/JHXPRJCT/JHXlauncher/releases)
+> [!IMPORTANT]
+> **Tek seferlik elle geçiş** — Depo adresi değişti. v1.3.1 ve v1.3.2 başlatıcıları eski indirme adresini kontrol ediyor. **v1.3.2 kuruluysa şimdi işlem yapmayın.** Yeni adresi destekleyen ilk başlatıcı yayımlandığında güncelleme paketini [Sürümler](https://github.com/JHXPRJCT/JHX/releases) sayfasından elle kurun. Aynı v1.3.2 paketini yeniden kurmak güncelleme adresini değiştirmez.
+>
+> **One-time manual switch** — The repository moved. Launchers v1.3.1 and v1.3.2 still check the old download address. **If you already have v1.3.2, no action is needed today.** When the first launcher supporting the new address is released, install its update package manually from [Releases](https://github.com/JHXPRJCT/JHX/releases). Reinstalling v1.3.2 will keep the old address.
 
-</div>
+**v1.3 veya v1.3.1 → v1.3.2** — Oyunu ve başlatıcıyı kapatın. Güncelleme ZIP’indeki `JHX` klasörünü mevcut klasörle birleştirin ve eşleşen dosyaların üzerine yazın. Bu sürümde başlatıcı eski adresi kullanmaya devam eder.
 
-## v1.2 · Türkçe
+**v1.3 or v1.3.1 → v1.3.2** — Close the game and launcher. Merge the `JHX` folder from the update ZIP into your installation and overwrite matching files. This build still uses the old update address.
 
-**v1.2, v4 Hotfix’ten sonra yayımlanan yeni ana sürümdür.** Sürüm numaralandırması değişti. v4 kullanıyorsanız yalnızca Update paketini indirmeniz yeterli.
-
-- **Anlık T-pose düzeltmesi.** Karakterin duruşu değiştiğinde bazen bir kare boyunca eski animasyon verisi kullanılıyordu. Motor artık kareyi önceden hazırladıktan sonra değişen tampon bağlantılarını ilk çizim gönderiminden önce yeniden kontrol ediyor. Ön hazırlık açık kalıyor ve tüm liste ikinci kez taranmıyor. Bu düzeltme otomatik çalışıyor.
-- **Gece ışık titremesi.** Kamera dönerken araç, yol veya köprü ayaklarında ışık birden değişiyorsa **Grafik → Gece ışık titremesi → Azalt (deneysel)** seçeneğini açıp oyunu yeniden başlatın. Aydınlatma ve küresel aydınlatma için Düşük veya Varsayılan seçiliyse Orta uygulanır. Yüksek ve Ultra korunur.
-- **Performans ve geri dönüş.** Gece seçeneği varsayılan olarak kapalıdır. GPU yükü artarsa kapatıp oyunu yeniden başlatın. Profilinizdeki önceki değerler geri gelir. Oyun zaten Orta kullanıyorsa görüntü değişmeyebilir. Çözünürlük, FPS sınırı ve kare üretimi ayarlarınız değişmez.
-
-**v4’ten güncelleme** · Oyunu ve launcher’ı kapatın. `JHX-v1.2-Update.zip` içeriğini doğrudan `JHXlauncher.exe` bulunan klasöre çıkarın. `JHXlauncher.exe`, `bin/JHX.exe` ve `README.txt` dosyalarını değiştirin. Kayıtlar ve mevcut önbellek korunur. Eski shader ZIP’leri sürüm kontrolünden geçmeyebilir.
-
-**İlk kurulum** · `JHX-v1.2-Windows-x64.zip` dosyasını çıkarıp JHX klasöründeki `JHXlauncher.exe` dosyasını açın.
-
-## v1.2 · English
-
-**v1.2 is the new main release following v4 Hotfix.** The version numbering has changed. If you have v4, you only need the Update package.
-
-- **Brief T-pose fix.** A character changing pose could be drawn with stale animation data for one frame. Before the first draw submission, the engine now rechecks buffer bindings that changed after frame preparation. It keeps background preparation enabled and avoids a second full scan. This fix runs automatically.
-- **Night light flicker.** If lighting on cars, roads or bridge pillars changes abruptly as you rotate the camera, choose **Graphics → Night light flicker → Reduce (experimental)** and restart the game. This sets lighting and global illumination to Medium when set to Low or Default. High and Ultra stay unchanged.
-- **Performance and rollback.** The night option is off by default. If GPU load increases, turn it off and restart to restore your previous profile values. You may see no change if the game already uses Medium. Resolution, FPS cap and frame generation settings stay unchanged.
-
-**Updating from v4** · Close the game and launcher. Extract `JHX-v1.2-Update.zip` directly into the folder containing `JHXlauncher.exe`. Replace `JHXlauncher.exe`, `bin/JHX.exe` and `README.txt`. Your saves and existing cache stay in place. Older shader ZIPs may fail the version check.
-
-**First install** · Extract `JHX-v1.2-Windows-x64.zip` and open `JHXlauncher.exe` in the JHX folder.
 
 ## Hızlı başlangıç · Quick start
 
 | Adım | Türkçe | English |
 | :---: | --- | --- |
-| **1** | [Windows x64 ZIP’ini indirin](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-Windows-x64.zip) ve **Tümünü ayıkla**’yı seçin. | [Download the Windows x64 ZIP](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-Windows-x64.zip) and choose **Extract All**. |
+| **1** | [Windows x64 ZIP’ini indirin](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.2/JHX-v1.3.2-Windows-x64.zip) ve **Tümünü ayıkla**’yı seçin. | [Download the Windows x64 ZIP](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.2/JHX-v1.3.2-Windows-x64.zip) and choose **Extract All**. |
 | **2** | Çıkardığınız **JHX** klasöründe `JHXlauncher.exe` dosyasına çift tıklayın. | Open the extracted **JHX** folder, double-click `JHXlauncher.exe` and select **EN**. |
 | **3** | **Oyun seç**’e tıklayın. Kendi oyun klasörünüzden aşağıdaki dosyayı seçin. | Click **Select game** and choose the file shown below from your own game folder. |
 | **4** | **Oyna → ▶ Başlat** ile oyuna girin. | Choose **Play → ▶ Launch** to start the game. |
@@ -48,11 +30,11 @@
 
 ## Türkçe
 
-JHXlauncher ile grafik profili seçebilir, shader hazırlayabilir ve ana kaydınızı değiştirmeden farklı kayıt anlarını deneyebilirsiniz. **Oyun dosyaları pakete dahil değildir.** Kendi uyumlu oyun kurulumunuz gerekir.
+JHX ile grafik profili seçebilir, shader hazırlayabilir ve ana kaydınızı değiştirmeden farklı kayıt anlarını deneyebilirsiniz. **Oyun dosyaları pakete dahil değildir.** Kendi uyumlu oyun kurulumunuz gerekir.
 
 ### İlk kurulum ve oyuna giriş
 
-1. **Doğru paketi indirin.** [Releases](https://github.com/JHXPRJCT/JHXlauncher/releases/tag/v1.2) sayfasında **Assets** bölümünü açın. `JHX-v1.2-Windows-x64.zip` dosyasını seçin. Launcher’ı çalıştırmak için kaynak kodu indirmeniz gerekmez.
+1. **Doğru paketi indirin.** [Releases](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.2) sayfasında **Assets** bölümünü açın. `JHX-v1.3.2-Windows-x64.zip` dosyasını seçin. Launcher’ı çalıştırmak için kaynak kodu indirmeniz gerekmez.
 2. **Klasörün tamamını çıkarın.** ZIP’e sağ tıklayıp **Tümünü ayıkla**’yı seçin. Belgeler gibi yazma izniniz olan bir konum kullanın. `bin` klasörünü ve launcher’ı bir arada tutun.
 3. **Launcher’ı açın.** Çıkardığınız klasörde `JHXlauncher.exe` dosyasına çift tıklayın. Windows dosya uzantılarını gizliyorsa adı **JHXlauncher** olarak görünür.
 4. **Oyunu bağlayın.** **Oyun seç**’e basın. Kendi oyun kurulumunuzdaki `game_scarlett_master.exe` dosyasını seçip **Aç**’a tıklayın. Düğme **▶ Başlat** olarak değişir. Oyun klasörünü taşırsanız **Kurulum → Göz at** ile yeni konumu seçin.
@@ -65,7 +47,7 @@ JHXlauncher ile grafik profili seçebilir, shader hazırlayabilir ve ana kaydın
 ```text
 JHX/
 ├── JHXlauncher.exe    ← Buradan açın
-├── README.txt
+├── JHX.id
 └── bin/
     ├── JHX.exe        ← Launcher bu dosyayı çalıştırır
     └── shader-replace/
@@ -97,7 +79,7 @@ JHX dosyaları kendi klasörüne kopyalar. Kaynak klasör değişmez.
 | --- | --- |
 | **Donanım profilleri** | GPU, VRAM, RAM ve işlemciye göre öneri alın. Series S veya Series X profilini, çözünürlüğü ve FPS sınırını seçin. |
 | **Görüntü** | Doğal çözünürlük, DLSS veya FSR kullanın. Görüş mesafesini, gölgeleri ve yansımaları ayrı ayrı ayarlayın. |
-| **Kare üretimi** | Donanımınıza uygun seçenekleri deneyin. Skodar değişikliklerinden sonra oyunu yeniden başlatın. Apex ANR deneyseldir. |
+| **Kare üretimi** | Donanımınıza uygun seçenekleri deneyin. 4× ve 6× temel FPS’yi düşürebilir. |
 | **Shader hazırlığı** | Bilinen shader’ları önceden hazırlayın. Yeni sahnelerde ek derleme gerekebilir. |
 | **FPS haritası ve oturumlar** | Bölgelere göre tahminleri inceleyin. Kendi ölçümlerinizi Oturumlar sekmesinde karşılaştırın. |
 | **Kayıt ve Shader** | Kayıtları ve shader listelerini ayrı ZIP dosyalarında yedekleyin veya başka bir bilgisayara aktarın. |
@@ -114,11 +96,11 @@ JHX dosyaları kendi klasörüne kopyalar. Kaynak klasör değişmez.
 
 ## English
 
-Use JHXlauncher to configure graphics, prepare shaders and try different saves while keeping your main playthrough separate. **Game files are not included.** You need your own compatible installation.
+Use JHX to configure graphics, prepare shaders and try different saves while keeping your main playthrough separate. **Game files are not included.** You need your own compatible installation.
 
 ### Setup and first launch
 
-1. **Choose the Windows package.** Open **Assets** on the [release page](https://github.com/JHXPRJCT/JHXlauncher/releases/tag/v1.2) and download `JHX-v1.2-Windows-x64.zip`. You can run the launcher without downloading the source code.
+1. **Choose the Windows package.** Open **Assets** on the [release page](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.2) and download `JHX-v1.3.2-Windows-x64.zip`. You can run the launcher without downloading the source code.
 2. **Extract the entire folder.** Right-click the ZIP, choose **Extract All** and select a writable location such as Documents. Keep the launcher and its `bin` folder together.
 3. **Open the launcher.** Double-click `JHXlauncher.exe` in the extracted folder and select **EN**. If Windows hides file extensions, look for **JHXlauncher**.
 4. **Connect your game.** Click **Select game**, browse to `game_scarlett_master.exe` in your own installation and click **Open**. The button changes to **▶ Launch**. If you move the game later, use **Setup → Browse** to update the path.
@@ -131,7 +113,7 @@ Use JHXlauncher to configure graphics, prepare shaders and try different saves w
 ```text
 JHX/
 ├── JHXlauncher.exe    ← Start here
-├── README.txt
+├── JHX.id
 └── bin/
     ├── JHX.exe        ← The launcher starts this engine
     └── shader-replace/
@@ -163,7 +145,7 @@ JHX copies the files into its own folder and leaves the source intact.
 | --- | --- |
 | **Hardware profiles** | Get a recommendation based on your GPU, VRAM, RAM and CPU. Choose Series S or Series X, output resolution and an FPS cap. |
 | **Graphics** | Choose native resolution, DLSS or FSR. Tune draw distance, shadows and reflections independently. |
-| **Frame generation** | Try the options available for your hardware. Restart the game after changing Skodar settings. Apex ANR is experimental. |
+| **Frame generation** | Try the options available for your hardware. 4× and 6× may lower base FPS. |
 | **Shader preparation** | Prepare known shaders before launch. New scenes may still require additional compilation. |
 | **FPS map and sessions** | Explore estimates by area. Compare your own measurements in the Sessions tab. |
 | **Saves and shaders** | Back up saves and shader lists to separate ZIP files or transfer them to another PC. |
@@ -180,8 +162,8 @@ JHX copies the files into its own folder and leaves the source intact.
 
 ### Kaynak kodu ve lisans / Source and license
 
-[**JHX-v1.2-source-and-license.zip**](https://github.com/JHXPRJCT/JHXlauncher/releases/download/v1.2/JHX-v1.2-source-and-license.zip)
+[**JHX-v1.3.2-source-and-license.zip**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.2/JHX-v1.3.2-source-and-license.zip)
 
-Launcher ve değiştirilmiş LarpCeption motorunun kaynak kodları ile lisans yukarıdaki pakettedir. Derleme adımları ve üçüncü taraf bildirimleri için Windows paketindeki `README.txt` dosyasına bakın.
+JHX başlatıcısının ve motorunun kaynak kodları ile lisanslar yukarıdaki şifresiz arşivdedir. GitHub’ın otomatik oluşturduğu kaynak arşivleri yalnızca depo içeriğini kapsar.
 
-The package above contains the launcher source, modified LarpCeption engine source and license. GitHub’s automatic source archives contain only the repository snapshot. See `README.txt` in the Windows package for build instructions and third-party notices.
+The unencrypted archive above contains the JHX launcher and engine sources and licenses. GitHub’s automatically generated archives contain only the repository snapshot.
