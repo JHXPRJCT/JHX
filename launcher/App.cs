@@ -103,7 +103,7 @@ partial class JHX {
   }
   dirty=wasDirty;summary.Add("8 profile cards x TR/EN, active edits preserved");
   if(Environment.GetEnvironmentVariable("JHX_TEST_13")=="1"){
-   TestRelease(summary);
+   VerifyQuick(summary);TestRelease(summary);
    TestDlc(summary);
    int firstSlot=slot;
    Assert(slot==5&&Plan().EnvironmentVariables["LARP_SHARPENING"]=="0.3","first launch");

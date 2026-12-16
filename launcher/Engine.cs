@@ -20,7 +20,7 @@ partial class JHX {
  string T(string tr,string eng)=>en?eng:tr;
  Dictionary<string,string> v=new Dictionary<string,string>();
  static readonly Dictionary<string,string> defaults=new Dictionary<string,string>{
- {"dlcUltimate","0"},{"dlcVice","0"},{"nightLighting","0"},{"localShadowGuard","1"},
+ {"restoreSize","none"},{"restoreMethod","none"},{"restoreScale","none"},{"dlcUltimate","0"},{"dlcVice","0"},{"nightLighting","0"},{"localShadowGuard","1"},
  {"RESOLUTION","1920x1080"},{"DISPLAY_MODE","borderless"},{"FRAME_RATE","30"},{"UPSCALER","dlss"},{"UPSCALER_SCALE","quality"},{"SHARPENING",InitialSharpness},{"REFLEX","boost"},{"TEXTURE_DETAIL","default"},{"FIRST_PERSON","off"},{"HUD_SCALE","default"},{"HUD_PLACEMENT","default"},{"EXPOSURE","default"},
  {"console","series-s"},{"budget","3500"},{"input","auto"},{"DS_TRIGGERS","1"},{"KEYBOARD_DRIVING","0"},{"AUDIO_LOCK","1"},{"AUDIO_PRIO","2"},{"ASYNC_DSP","1"},{"ASYNC_OPUS","1"},{"ALIAS_OVERLAP_LIMIT","1"},{"LPT_DYNAMIC_POP","0"},{"PRELOAD_THREADS","medium"},{"balance","0"},{"SKIP_INTRO","1"},{"MFG_UNLOCKER","0"},{"frame_generation","off"},{"frame_generator","default"},{"language","default"},{"lod_scale","default"},{"grass_lod","default"},{"motion_blur","default"},{"water_quality","default"},{"texture_quality","default"},{"reflection_quality","default"},{"directional_shadow_quality","default"},{"volumetrics_quality","default"},{"mirror_quality","default"}
  };
@@ -54,12 +54,12 @@ partial class JHX {
   if(!File.Exists(P(ini))){Directory.CreateDirectory(Path.GetDirectoryName(P(ini)));using(var f=typeof(JHX).Assembly.GetManifestResourceStream("defaults.ini"))using(var o=File.Open(P(ini),FileMode.CreateNew))f.CopyTo(o);}
   foreach(var k in tuning.Keys)defaults[k]="default";
   ReadWarm();ReadOptions();Detect();dir=Read(P("game-dir.txt")).Trim('"');
-  var meta=Read(P("JHX.cfg")).Split('|');SetUiMode(meta[0]);
+  var meta=Read(P("JHX.cfg")).Split('|');SetUiMode(meta[0]);detailedHome=meta.Length>2&&meta[2]=="detail";
   slot=5;if(meta.Length>1)int.TryParse(meta[1],out slot);
   if(slot<0||slot>=Slots.Length)slot=0;
   LoadProfile();
  }
- void Meta()=>Write(P("JHX.cfg"),uiMode+"|"+slot);
+ void Meta()=>Write(P("JHX.cfg"),uiMode+"|"+slot+(detailedHome?"|detail":""));
  void Save(){
    if(slot==5||slot==7)Write(P(slot==7?"JHX-laptop.hw":"JHX.hw"),Fingerprint);Write(Profile,string.Join("\r\n",v.Select(x=>x.Key+"="+x.Value))+"\r\n");Meta();dirty=false;
  }

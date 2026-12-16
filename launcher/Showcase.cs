@@ -31,7 +31,7 @@ partial class JHX {
  Button JhxPlay(){
   string label=busy?T("Çalışıyor","Running"):!HasGame?T("Oyun seç","Select game"):T("Oyna","Play");
   var btn=Btn("",PlaySelected,violet,"#21142F");
-  btn.Width=page==0?214:161;btn.Height=page==0?59:45;btn.Padding=M(5,0,5,0);
+  btn.Width=page==0?(detailedHome?214:167):161;btn.Height=page==0&&detailedHome?59:45;btn.Padding=M(5,0,5,0);
   btn.Content=busy||!HasGame?(object)Txt(label,16,"#21142F",true):JhxPlayLabel(label);
   btn.Background=new LinearGradientBrush(Color.FromRgb(228,185,255),Color.FromRgb(182,144,255),20);
   btn.IsEnabled=!busy;btn.FontSize=15;AutomationProperties.SetName(btn,label);btn.Style=(Style)Resources["JellyPlay"];
@@ -39,7 +39,11 @@ partial class JHX {
  }
  static readonly Lazy<BitmapImage>[] covers={EmbeddedImage("cover.jpg"),EmbeddedImage("sunset.png"),EmbeddedImage("beach.png")};
  void Showcase(){
-  var hero=new Grid{Height=341,Background=C("#20182F"),ClipToBounds=true};
+  var hero=new Grid{Height=detailedHome?266:269,Background=C("#20182F"),ClipToBounds=true};
+  if(!detailedHome){
+   var shell=(FrameworkElement)Content;
+   shell.SizeChanged+=(s,e)=>hero.Height=Math.Min(285,Math.Max(155,e.NewSize.Height-465));
+  }
   var picture=new Border();
   var gloss=new Border{Background=new LinearGradientBrush(Color.FromArgb(0,20,11,39),Color.FromArgb(155,19,12,31),90),Height=140,VerticalAlignment=VerticalAlignment.Bottom};
   var tint=new Border();
@@ -47,7 +51,7 @@ partial class JHX {
   void RenderCover(){
    bool cover=backdrop==0;
    var brush=new ImageBrush(covers[backdrop].Value){Stretch=Stretch.UniformToFill,AlignmentY=AlignmentY.Top,ViewboxUnits=BrushMappingMode.RelativeToBoundingBox};
-   brush.Viewbox=cover?new Rect(0,.07,1,.93):backdrop==1?new Rect(0,0,1,1):new Rect(0,.235,1,.65);
+   brush.Viewbox=cover?new Rect(0,detailedHome?.07:.105,1,.895):backdrop==1?new Rect(0,0,1,1):new Rect(0,.235,1,.65);
    RenderOptions.SetBitmapScalingMode(picture,backdrop==1?BitmapScalingMode.HighQuality:BitmapScalingMode.Unspecified);
    picture.Background=brush;
    picture.OpacityMask=cover?null:new LinearGradientBrush(new GradientStopCollection{new GradientStop(Colors.Transparent,0),new GradientStop(Colors.Black,.34)},new Point(0,.5),new Point(1,.5));
@@ -66,11 +70,11 @@ partial class JHX {
   }
   hero.Children.Add(picture);hero.Children.Add(tint);hero.Children.Add(gloss);
   var label=Line(JhxSymbol("\uE7FC",18,"#D8B3FF"),Txt(T("TEK OYUNCULU","SINGLE PLAYER"),12,"#E7C8FF",true));
-  var heading=Txt("Grand Theft\nAuto VI",46,ink,true);
-  heading.FontWeight=FontWeights.Bold;heading.LineHeight=49;heading.LineStackingStrategy=LineStackingStrategy.BlockLineHeight;heading.Margin=M(0,13,0,30);
+  var heading=Txt("Grand Theft\nAuto VI",detailedHome?41:34,ink,true);
+  heading.FontWeight=FontWeights.Bold;heading.LineHeight=detailedHome?44:37;heading.LineStackingStrategy=LineStackingStrategy.BlockLineHeight;heading.Margin=detailedHome?M(0,10,0,21):M(0,4,0,12);
   var prefs=Btn("",()=>NavigateJhx(1),"#554F456E");prefs.Content=JhxSymbol("\uE713",22,ink);
-  prefs.Height=59;prefs.Width=59;prefs.Padding=M();prefs.ToolTip=T("Görüntü ayarları","Display settings");AutomationProperties.SetName(prefs,(string)prefs.ToolTip);
-  var inner=Stack(label,heading,Line(play,prefs));inner.Margin=M(40);inner.VerticalAlignment=VerticalAlignment.Center;
+  prefs.Height=prefs.Width=detailedHome?59:45;prefs.Padding=M();prefs.ToolTip=T("Görüntü ayarları","Display settings");AutomationProperties.SetName(prefs,(string)prefs.ToolTip);
+  var inner=Stack(label,heading,Line(play,prefs));inner.Margin=M(detailedHome?36:30,0);inner.VerticalAlignment=VerticalAlignment.Center;
   inner.HorizontalAlignment=HorizontalAlignment.Left;hero.Children.Add(inner);
   for(int i=0;i<3;i++){
    int j=i;var choice=Btn("",()=>{if(backdrop!=j&&!busy){backdrop=j;RenderCover();RevealJhx(picture);}});

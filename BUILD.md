@@ -1,4 +1,4 @@
-# JHX 1.3.4 · Windows x64
+# JHX 1.3.5 · Windows x64
 Includes Atlas Package (Atlas, Mid-Layer, Loom) — GPL-3.0-or-later. See LICENSE and notices.
 
 ## Build / Derleme
@@ -30,3 +30,12 @@ Launcher changes: optional automatic fallback for Medium local RT shadows in the
 JHX v1.3.4 • 2026-12-16
 Launcher and engine changes for offline add-on selection. Two explicit IDs supported. Both are off by default. No add-on assets included. Existing Mods page and shaders unchanged. Updated launcher artwork and cover selector. Changed navigation, settings search, device loss reporting and RT shadow handling. Added on-demand square SDR screenshots and explicit export of embedded phone JPEG files outside the phone gallery.
 Run cargo test --profile dist --locked -p larp-hle --lib addon_tests from engine.
+
+## JHX v1.3.5 · 2026-12-16
+
+Only the launcher changes. Keep the v1.3.4 engine and runtime files. Build the launcher as above. Run the launcher tests in a fresh directory.
+
+    $env:JHX_TEST_13="1"
+    pwsh -NoProfile -File launcher/build.ps1 -Dest "$PWD/test-launcher" -Test
+
+Bu sürümde yalnızca başlatıcı değişti. v1.3.4 motorunu ve çalışma zamanı dosyalarını koruyun. Testleri ayrı bir klasörde çalıştırın.

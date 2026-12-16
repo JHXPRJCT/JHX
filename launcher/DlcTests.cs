@@ -22,8 +22,9 @@ partial class JHX {
   }
   foreach(bool lang in new[]{false,true}){
    en=lang;
-   foreach(int view in new[]{0,12,15,20,21,22,23,24}){
-    page=view>=20?0:view;backdrop=view>=20&&view<=22?view-20:0;Draw();
+   foreach(int view in new[]{0,12,15,20,21,22,23,24,25,26}){
+    if(view==26)Change1080("fsr");
+    detailedHome=view==25;page=view>=20?0:view;backdrop=view>=20&&view<=22?view-20:0;Draw();
     if(view==23)ToggleMenu();
     if(view==24){searchBox.Text="golge";Check(matches.Children.Count>0,"shadow search");}
     Check(body.Children.Count>=4,"tab "+view);
@@ -35,8 +36,10 @@ partial class JHX {
     bmp.Render(content);
     var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bmp));
     using(var output=File.Create(P((en?"en":"tr")+view+".png")))encoder.Save(output);
+    if(view==26)Change1080("undo");
    }
   }
+  detailedHome=false;
   foreach(bool language in new[]{true,false}){
    en=language;page=0;Draw();
    foreach(var target in new[]{("dred",11,"diagnoseGpu"),("yerel golgeler",2,"rt_local_shadows"),("shadow guard",2,"localShadowGuard"),("resolution",1,"RESOLUTION")}){

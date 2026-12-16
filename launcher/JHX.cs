@@ -20,7 +20,7 @@ using IO=System.IO.Path;
 using Microsoft.Win32;
 [assembly:AssemblyTitle("JHXlauncher")]
 [assembly:AssemblyProduct("JHX")]
-[assembly:AssemblyVersion("1.3.4.0")]
+[assembly:AssemblyVersion("1.3.5.0")]
 partial class JHX:Window {
  const string ink="#F6F6FF",sub="#B0B1C6",violet="#CCAAFF",mint="#72EDC7",card="#1C1D29",bg="#12131D";
  StackPanel body;TextBlock status;Button play;
@@ -120,7 +120,9 @@ partial class JHX:Window {
   Content=ShellJhx(root,sidebar,lang,tabs);
   var title=page==0?Txt(Hardware,13,sub,true):Txt(tabs[page],25,ink,true);
   var pick=Btn("",ChooseProfile,"#282336","#E1C5FF");pick.Content=Line(JhxSymbol("\uE77B",15,violet),Txt(Slots[slot],13,"#E1C5FF",true),JhxSymbol("\uE70D",11,violet));pick.Padding=M(12,9,6,9);pick.ToolTip=T("Profil seç","Choose a profile");pick.IsEnabled=!busy;
-  var head=Row(title,pick);head.Margin=M(0,5,8,15);DockPanel.SetDock(head,Dock.Top);main.Children.Add(head);
+  var mode=Btn(detailedHome?T("Sade görünüm","Compact view"):T("Ayrıntılı görünüm","Detailed view"),()=>{detailedHome=!detailedHome;Meta();Draw();},"#2A293D");
+  mode.IsEnabled=!busy;mode.FontSize=13;mode.Padding=M(12,8,12,8);
+  var head=Row(title,page==0?(UIElement)Line(mode,pick):pick);head.Margin=M(0,5,8,10);DockPanel.SetDock(head,Dock.Top);main.Children.Add(head);
   status=Txt("",13,sub);var save=Btn(T("Kaydet","Save"),()=>{Save();Update();status.Text=T("Profil kaydedildi","Profile saved");});save.IsEnabled=!busy;
   play=JhxPlay();
   save.Content=Line(JhxSymbol("\uE74E",14,violet),Txt(T("Kaydet","Save"),14,ink,true));save.Padding=M(15,10,7,10);
@@ -162,12 +164,22 @@ partial class JHX:Window {
  });
  void Home(){
   Showcase();
-  Section(T("HIZLI AYARLAR","QUICK SETTINGS"));
+  var scaling=v["UPSCALER"]=="off"?T("Kapalı","Off"):v["UPSCALER"].ToUpperInvariant()+" · "+NameFor(v["UPSCALER_SCALE"]);
+  var optionsLink=Btn(T("Görüntü","Display")+"  ·  "+scaling+"   ›",()=>NavigateJhx(1),"#262338",violet);
+  optionsLink.Padding=M(12,5,12,5);optionsLink.FontSize=13;
+  Add(Row(Txt(T("HIZLI AYARLAR","QUICK SETTINGS"),12,violet,true),optionsLink));
   quick=new UniformGrid{Rows=1,Columns=3};
   Field("console",T("Konsol","Console"),"series-s|series-x",null,true);
-  Field("RESOLUTION",T("Çözünürlük","Resolution"),res,null,true);
+  var quickSize=Field("RESOLUTION",T("Çıktı çözünürlüğü","Output resolution"),res,null,true);
   Field("FRAME_RATE",T("FPS sınırı","FPS cap"),fps,null,true);
   Add(Box(quick,card,12));
+  Quick1080();
+  quickSize.SelectionChanged+=(s,e)=>{if(page==0)Draw();};
+  if(!detailedHome){
+   HomeLinks();
+   if(MeshRisk)Note(T("Mesh shader desteğini kontrol et. Eksik geometri görülebilir.","Check mesh shader support. Geometry may be missing."));
+   return;
+  }
   Dashboard();
   if(Recommended!=""&&ActiveTranslation()=="off"){
    var suggestion=Txt(T("Windows diline uygun yama","Matches your Windows language")+"   ·   "+PackName(Recommended),14,mint,true);

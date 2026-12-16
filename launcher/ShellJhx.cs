@@ -31,7 +31,7 @@ partial class JHX {
  }
  FrameworkElement ShellJhx(DockPanel main,DockPanel menu,ComboBox lang,string[] tabs){
   var outer=new DockPanel{Background=C(bg)};
-  var bar=new DockPanel{Height=66,Background=C("#1A1929"),LastChildFill=true};
+  var bar=new DockPanel{Height=55,Background=C("#1A1929"),LastChildFill=true};
   DockPanel.SetDock(bar,Dock.Top);outer.Children.Add(bar);
   Button Icon(string glyph,string label,Action action,string tint="#E4D9F8"){
    var b=Btn("",action,"#302D43");b.Content=JhxSymbol(glyph,15,tint);b.Width=37;b.Height=37;b.Padding=M();
