@@ -1,5 +1,7 @@
 # JHX
 
+## [💬 Join JHX Community on Fluxer · JHX Topluluğuna Katıl](https://fluxer.gg/pTC2DuSV)
+
 **Windows x64 · v1.3.4**　 [Türkçe](#türkçe) · [English](#english) · [Sürüm notları / Release notes](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.4)
 
 [**Tam kurulum / Full install**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Windows-x64.zip) · [**Güncelleme / Update**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Update.zip)
