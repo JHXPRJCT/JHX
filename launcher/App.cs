@@ -46,7 +46,7 @@ partial class JHX {
    });
    StateChanged+=(s,e)=>SyncCaption();
   }
-  Init();Draw();
+  PreviewKeyDown+=JhxKeys; Init();Draw();
 #if !TEST
   Loaded+=(s,e)=>StartReleaseWatch();
 #endif
@@ -104,6 +104,7 @@ partial class JHX {
   dirty=wasDirty;summary.Add("8 profile cards x TR/EN, active edits preserved");
   if(Environment.GetEnvironmentVariable("JHX_TEST_13")=="1"){
    TestRelease(summary);
+   TestDlc(summary);
    int firstSlot=slot;
    Assert(slot==5&&Plan().EnvironmentVariables["LARP_SHARPENING"]=="0.3","first launch");
    foreach(var index in Enumerable.Range(0,8)){
@@ -183,15 +184,24 @@ partial class JHX {
     Assert(GuardLocalShadows(),"4K guard default");
     ApplyIni();ReadSessionSettings();
     Assert(Read(P(ini)).Split('\n').Any(l=>l.Trim()=="rt_local_shadows = default")&&v["rt_local_shadows"]=="medium"&&v["rt_directional_shadows"]=="medium","4K guard readback");
-    foreach(var item in new[]{"RESOLUTION=2560x1440","console=series-s","UPSCALER=fsr","UPSCALER_SCALE=balanced","localShadowGuard=0","rt_local_shadows=high","rt_local_shadows=ultra","rt_local_shadows=low"}){
+    foreach(var item in new[]{"localShadowGuard=0","rt_local_shadows=high","rt_local_shadows=ultra","rt_local_shadows=low"}){
      var a=item.Split('=');var prev=v[a[0]];v[a[0]]=a[1];
      Assert(!GuardLocalShadows()&&EffectiveQuality("rt_local_shadows")==v["rt_local_shadows"],"4K exclusion "+item);
      v[a[0]]=prev;
     }
-    gpu="AMD Radeon";Assert(!GuardLocalShadows(),"GPU scope");
-    gpu=originalGpu;ResetSlot();ApplyIni();
-    summary.Add("4K local shadow guard, profile readback and exclusions OK");
-   }
+    int priorSlot=slot;int tested=0;
+    foreach(int profile in Enumerable.Range(0,8)){
+     slot=profile;ResetSlot();v["rt_local_shadows"]="medium";
+     foreach(var model in new[]{"AMD Radeon RX 6600","NVIDIA RTX 3070"})
+     foreach(var engine in new[]{"off","fsr","dlss"})
+     foreach(var mode in scales.Split('|')){
+      gpu=model;v["UPSCALER"]=engine;v["UPSCALER_SCALE"]=mode;
+      Assert(GuardLocalShadows()&&EffectiveQuality("rt_local_shadows")=="default","guard "+profile+model+engine+mode);tested++;
+     }
+     ApplyIni();ReadSessionSettings();Assert(v["rt_local_shadows"]=="medium","profile readback");
+    }
+    slot=priorSlot;gpu=originalGpu;ResetSlot();ApplyIni();
+    summary.Add("All profiles local shadow guard, readback and opt-out OK "+tested);   }
    foreach(string key in new[]{"global_illumination_quality","lighting_quality"}){
     foreach(string level in new[]{"default","low","medium","high","ultra"}){
      v[key]=level;v["nightLighting"]="1";ApplyIni();

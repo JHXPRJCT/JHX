@@ -2434,7 +2434,10 @@ pub fn handle_window_message(
                 && !crate::settings::is_open()
                 && !REBIND_CAPTURING.load(Ordering::Relaxed)
             {
-                if wparam == 0x74 /* VK_F5 */ {
+                if wparam == 0x7B /* VK_F12 */ {
+                    larp_gpu::capture::request_photo();
+                    return true;
+                } else if wparam == 0x74 /* VK_F5 */ {
                     let next = !FORCE_ON_FOOT_MODE.fetch_xor(true, Ordering::SeqCst);
                     tracing::info!(active = next, "mouse: force on-foot mode toggled (F5)");
                     return true;

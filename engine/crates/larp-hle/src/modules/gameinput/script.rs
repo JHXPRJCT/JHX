@@ -248,7 +248,12 @@ impl Scripted {
                     self.releases.retain(|&(_, b)| b != bit);
                 }
                 What::Stick(s, x, y) => self.sticks[s] = (x != 0.0 || y != 0.0).then_some((x, y)),
-                What::Trigger(s, v) => self.triggers[s] = (v != 0.0).then_some(v),
+                What::Trigger(s, v) => {
+                    self.triggers[s] = (v != 0.0).then_some(v);
+                    if s == 1 && v > 0.0 && std::env::var_os("JHX_SCRIPT_PHOTO_TEST").is_some() {
+                        larp_gpu::capture::request_photo();
+                    }
+                },
             }
         }
     }

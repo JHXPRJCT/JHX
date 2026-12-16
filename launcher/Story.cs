@@ -116,7 +116,7 @@ partial class JHX {
     Add(Line(select,Btn(T("Başlangıç olarak sakla","Save as start"),()=>{Pin(selected,StoryList[index]);Draw();},violet,bg),Btn(T("İptal","Cancel"),()=>{marking=null;Draw();})));
    }else Add(Line(Btn(T("Görev başlangıcı ata","Assign mission start"),()=>{marking=selected.dir;Draw();}),Txt(T("Görevden önce aldığın kaydı seç.","Select a save made before the mission."),13,sub)));
    }
-   play.Content=T("▶  Seçili kayıt","▶  Play save");
+   play.Content=JhxPlayLabel(T("Seçili kayıt","Play save"));
   }else{
    play.IsEnabled=false;play.Content=T("Kayıt seç","Select save");
    Note(wanted==""?T("Kayıt ekle veya bir görev seç.","Import a save or choose a mission."):wanted+T(" için kayıt yok. Aşağıdan ara veya dosya ekle."," has no save. Search below or add one."));

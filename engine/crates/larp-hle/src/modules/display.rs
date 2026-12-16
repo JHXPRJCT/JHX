@@ -138,7 +138,9 @@ fn last_error() -> HRESULT {
 // row pitch, bytes) on request, e.g. `larp_gpu::last_frame() ->
 // Option<Frame>`, copied from the back buffer after `PresentX`.
 extern "system" fn take_screenshot(_: This, _user: *const c_void, _result: *mut c_void) -> HRESULT {
-    tracing::debug!("screenshot: not taken");
+    // No verified native result object. Keep the HRESULT truthful and retain a separate PNG.
+    tracing::info!("JHX title screenshot requested");
+    larp_gpu::capture::request_photo();
     NOT_SUPPORTED
 }
 

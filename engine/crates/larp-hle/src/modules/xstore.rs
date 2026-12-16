@@ -1,5 +1,6 @@
 //! XStore as an offline console answers it: the game's own licence is
-//! local and active (a full, owned game); the user owns no add-ons; what
+//! local and active (a full, owned game); optional user-declared add-ons
+//! are limited to the two supported durable IDs. Anything that
 //! needs the store service (catalog, consumables, purchase and update
 //! pages, collection ids, update checks) fails with the documented store
 //! network error.
@@ -89,7 +90,7 @@ extern "system" fn associated_products_async(
     offline(block, "associated products")
 }
 
-/// The user owns no add-ons: an empty query.
+/// Offline mode has no store catalog to enumerate.
 extern "system" fn entitled_products_async(
     _: This,
     _: Handle,
@@ -141,18 +142,41 @@ extern "system" fn license_for_package_async(
     let ours = text(package).is_some_and(|p| p == xpackage::identifier());
     license_for(ours, block)
 }
-/// The user owns no durables: their licences are not valid.
+// Offline compatibility for add-ons the player owns on their console.
+// The launcher passes the selection at startup, never on a frame tick.
+const ADDONS: [&str; 2] = ["9PN4LLBR8RCH", "9PLVSSH8849X"];
+
+fn addon_mask(list: &str) -> u8 {
+    let mut mask = 0;
+    for id in list.split(',') {
+        if let Some(i) = ADDONS.iter().position(|v| v.eq_ignore_ascii_case(id.trim())) {
+            mask |= 1 << i;
+        }
+    }
+    mask
+}
+
+fn addon_selected(mask: u8, id: &str) -> bool {
+    ADDONS.iter().enumerate().any(|(i, v)| mask & (1 << i) != 0 && v.eq_ignore_ascii_case(id))
+}
+
+fn selected_addons() -> u8 {
+    static SELECTED: std::sync::OnceLock<u8> = std::sync::OnceLock::new();
+    *SELECTED.get_or_init(|| {
+        let mask = addon_mask(&std::env::var("LARP_OWNED").unwrap_or_default());
+        tracing::info!(ultimate = mask & 1 != 0, vcp = mask & 2 != 0, "JHX offline add-on selection");
+        mask
+    })
+}
+
 extern "system" fn license_for_durables_async(
     _: This,
     _: Handle,
     store_id: *const c_char,
     block: *mut AsyncBlock,
 ) -> HRESULT {
-    tracing::debug!(
-        store_id = text(store_id).unwrap_or_default(),
-        "store: durable not owned"
-    );
-    license_for(false, block)
+    let id = text(store_id).unwrap_or_default();
+    license_for(addon_selected(selected_addons(), &id), block)
 }
 extern "system" fn license_result(_: This, block: *mut AsyncBlock, out: *mut Handle) -> HRESULT {
     xasync::result(block, (&raw const LICENSE_CALL).cast(), out)
@@ -410,3 +434,23 @@ static VTABLE: Methods<76> = Methods([
     missing::<74> as *const (),              // 0x250
     product_page_ui_async as *const (),      // 0x258
 ]);
+
+#[cfg(test)]
+mod addon_tests {
+    use super::*;
+
+    #[test]
+    fn only_explicit_supported_addons() {
+        for (input, expected) in [
+            ("", 0), ("all,unknown,*", 0), ("9PN4LLBR8RCH", 1),
+            ("9PLVSSH8849X", 2), ("9pn4llbr8rch, 9PLVSSH8849X,9PLVSSH8849X", 3),
+        ] {
+            let mask = addon_mask(input);
+            assert_eq!(mask, expected);
+            assert_eq!(addon_selected(mask, ADDONS[0]), expected & 1 != 0);
+            assert_eq!(addon_selected(mask, ADDONS[1]), expected & 2 != 0);
+            assert!(!addon_selected(mask, "unrelated"));
+            assert!(!addon_selected(mask, ""));
+        }
+    }
+}

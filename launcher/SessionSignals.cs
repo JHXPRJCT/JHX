@@ -17,7 +17,12 @@ partial class JHX {
   int samples95;
   public double MeanP95=>samples95==0?-1:sumP95/samples95;
   public bool Fault,DeviceLost,InvalidFG;
-  public static bool Lost(string line)=>line.Contains("host GPU device removed")||line.Contains("DXGI_ERROR_DEVICE_REMOVED")||line.Contains("DXGI_ERROR_DEVICE_HUNG");
+  public bool DeviceHung;
+  public static bool Hung(string line)=>line.Contains("DXGI_ERROR_DEVICE_HUNG")||
+    (line.Contains("device removed:")&&line.IndexOf("0x887A0006",StringComparison.OrdinalIgnoreCase)>=0);
+  public static bool Lost(string line)=>!line.StartsWith("[advisor]")&&
+   (line.Contains("host GPU device removed")||line.Contains("DXGI_ERROR_DEVICE_REMOVED")||
+    line.Contains("host GPU failure:")&&line.Contains("device removed:")||Hung(line));
   public void ReadLine(string line){
    if(line.IndexOf((char)27)>=0)line=Regex.Replace(line,@"\x1B\[[0-9;]*m","");
    if(line.Contains("JHX dynamic residency")){
@@ -80,7 +85,7 @@ partial class JHX {
    }
    if(line.Contains("every queued one is made"))Waiting=0;
    if(line.Contains("unhandled exception"))Fault=true;
-   if(Lost(line))DeviceLost=true;
+   if(Lost(line)){DeviceLost=true;DeviceHung|=Hung(line);}
    if(line.Contains("JHX FG invalid inputs"))InvalidFG=true;
    if(line.Contains("draws/frame")){
     var m=Regex.Match(line,@"(\d+) draws/frame");
@@ -111,7 +116,7 @@ partial class JHX {
    if(RefusalWindows>0&&RefusedRequests==0)text+=(english?" · Streaming warnings ":" · Akış uyarısı ")+RefusalWindows;
    if(Waiting>0)text+=(english?" · Last shader queue ":" · Son shader kuyruğu ")+Waiting;
    if(InvalidFG)text+=english?"\nInvalid FG input, original frame shown":"\nGeçersiz kare üretimi verisi nedeniyle asıl kare gösterildi";
-   if(DeviceLost)text+=english?" · GPU device error":" · GPU aygıt hatası";
+   if(DeviceHung)text+=english?" · GPU hung (0x887A0006)":" · GPU kilitlendi (0x887A0006)";else if(DeviceLost)text+=english?" · GPU device error":" · GPU aygıt hatası";
    if(Fault)text+=english?" · Unhandled exception":" · İşlenmeyen hata";
    if(BusyDraws==0)text+=english?" · No high-draw sample":" · Yoğun çizim örneği yok";
    if(PeakOver>0)text+=(english?" · Peak excess ":" · En yüksek aşım ")+PeakOver+" MB";

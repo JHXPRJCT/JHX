@@ -1,4 +1,4 @@
-# JHX 1.3.3 · Windows x64
+# JHX 1.3.4 · Windows x64
 Includes Atlas Package (Atlas, Mid-Layer, Loom) — GPL-3.0-or-later. See LICENSE and notices.
 
 ## Build / Derleme
@@ -20,3 +20,13 @@ Run cargo test --profile dist --locked -p larp-shader --test shadow_atlas from e
 
 JHX v1.3.3 Hotfix • 2026-12-15
 Launcher changes: optional automatic fallback for Medium local RT shadows in the NVIDIA Series X 4K DLSS Performance profile. Bilingual startup and idle update notifications. GitHub updates now use JHXPRJCT/JHX. Engine and shader binaries unchanged from v1.3.2.
+
+
+
+
+
+
+
+JHX v1.3.4 • 2026-12-16
+Launcher and engine changes for offline add-on selection. Two explicit IDs supported. Both are off by default. No add-on assets included. Existing Mods page and shaders unchanged. Updated launcher artwork and cover selector. Changed navigation, settings search, device loss reporting and RT shadow handling. Added on-demand square SDR screenshots and explicit export of embedded phone JPEG files outside the phone gallery.
+Run cargo test --profile dist --locked -p larp-hle --lib addon_tests from engine.

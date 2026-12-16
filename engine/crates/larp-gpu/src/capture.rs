@@ -238,6 +238,7 @@ pub(crate) fn frame_drew(frame: u64, drawn: u64) {
 
 /// Whether frame `n` is saved.
 pub(crate) fn wanted(n: u64) -> bool {
+    if PHOTO.load(std::sync::atomic::Ordering::Relaxed) == n { return true; }
     // Before the world, with `LARP_CAPTURE_WORLD`: every 16th frame too
     // (small pictures of menus, loading screens and title cards).
     let before_world = world_on() && n.is_multiple_of(16) && WORLD.load(std::sync::atomic::Ordering::Relaxed) == u64::MAX;
@@ -267,14 +268,27 @@ pub(crate) fn save(n: u64, width: u32, height: u32, pitch: usize, bgra: bool, ro
 /// 8th frame saved: a run's profile).
 fn save_as(name: &str, width: u32, height: u32, pitch: usize, bgra: bool, rows: &[u8]) {
     let Some(folder) = folder() else { return };
-    let (w, h) = ((width / 2).max(1), (height / 2).max(1));
+    write_png(folder.join(format!("{name}.png")), width, height, pitch, bgra, rows, 2);
+}
+
+static PHOTO: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(u64::MAX);
+
+/// Reserve one future present. No file polling or frame buffering.
+pub fn request_photo() {
+    let n = crate::queue::presented().saturating_add(3);
+    PHOTO.store(n, std::sync::atomic::Ordering::Relaxed);
+    tracing::info!(frame=n, "JHX photo requested");
+}
+
+fn write_png(path: PathBuf, width:u32, height:u32, pitch:usize, bgra:bool, rows:&[u8], step:usize) {
+    let (w, h) = ((width / step as u32).max(1), (height / step as u32).max(1));
     // Filter byte 0 per row, then RGB of every other pixel of every other row.
     let mut raw = Vec::with_capacity((w as usize * 3 + 1) * h as usize);
     for y in 0..h as usize {
         raw.push(0);
-        let row = &rows[(2 * y).min(height as usize - 1) * pitch..];
+        let row = &rows[(step * y).min(height as usize - 1) * pitch..];
         for x in 0..w as usize {
-            let p = &row[(2 * x).min(width as usize - 1) * 4..][..3];
+            let p = &row[(step * x).min(width as usize - 1) * 4..][..3];
             if bgra {
                 raw.extend([p[2], p[1], p[0]]);
             } else {
@@ -282,7 +296,7 @@ fn save_as(name: &str, width: u32, height: u32, pitch: usize, bgra: bool, rows: 
             }
         }
     }
-    let path = folder.join(format!("{name}.png"));
+
     let write = move || {
         let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
         let mut header = Vec::new();
@@ -296,6 +310,7 @@ fn save_as(name: &str, width: u32, height: u32, pitch: usize, bgra: bool, rows: 
         chunk(&mut png, b"IDAT", idat);
         chunk(&mut png, b"IEND", &[]);
         match std::fs::write(&path, png) {
+            Ok(()) if step == 1 => tracing::info!(path = %path.display(), "JHX photo saved"),
             Ok(()) => tracing::trace!(path = %path.display(), "capture: picture saved"),
             Err(e) => tracing::warn!(error = %e, path = %path.display(), "capture: picture not saved"),
         }
@@ -432,9 +447,29 @@ pub(crate) fn save_read_back(
         if buffer.Map(0, None, Some(&mut data)).is_err() {
             return;
         }
-        let len = f.RowPitch as usize * f.Height as usize;
+        let pitch = f.RowPitch as usize;
+        let len = pitch * (f.Height as usize - 1) + f.Width as usize * 4;
         let rows = std::slice::from_raw_parts(data.cast::<u8>(), len);
-        save(frame, f.Width, f.Height, f.RowPitch as usize, bgra, rows);
+        if PHOTO.load(std::sync::atomic::Ordering::Relaxed) == frame {
+            let folder = std::env::var_os("LARP_ROOT").map(PathBuf::from).unwrap_or_default().join("Photos");
+            let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis();
+            if let Err(e)=std::fs::create_dir_all(&folder) {
+                tracing::warn!(error=%e, "JHX photo directory unavailable");
+            } else {
+                let w=f.Width.min(f.Height) as usize;
+                let x=(f.Width as usize-w)/2;
+                let y=(f.Height as usize-w)/2;
+                let start=y*pitch+x*4;
+                let crop=&rows[start..];
+                if (0..w).any(|line| crop[line*pitch..line*pitch+w*4].chunks_exact(4).any(|p| p[0].max(p[1]).max(p[2])>4)) {
+                    write_png(folder.join(format!("JHX-{stamp}-{frame}.png")),w as u32,w as u32,pitch,bgra,crop,1);
+                } else {
+                    tracing::warn!("JHX photo rejected empty frame");
+                }
+            }
+        } else {
+            save(frame, f.Width, f.Height, pitch, bgra, rows);
+        }
         buffer.Unmap(0, None);
     }
 }

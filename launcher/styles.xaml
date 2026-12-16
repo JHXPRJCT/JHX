@@ -15,7 +15,7 @@
 <Style TargetType="Button">
  <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="17,10"/><Setter Property="Background" Value="#292a38"/><Setter Property="Foreground" Value="#f6f5ff"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="14"/>
  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
- <Border x:Name="box" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
+ <Border x:Name="box" Background="{TemplateBinding Background}" CornerRadius="15" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
  <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="Opacity" Value="0.79"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="box" Property="Opacity" Value=".57"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers>
  </ControlTemplate></Setter.Value></Setter>
 </Style>
@@ -30,7 +30,7 @@
  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox"><Grid>
  <ToggleButton x:Name="toggle" Focusable="False" Cursor="Hand" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
  <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
- <Border x:Name="b" Background="#262736" BorderBrush="#39394c" BorderThickness="1" CornerRadius="7"><Path HorizontalAlignment="Right" Margin="0,0,14,0" VerticalAlignment="Center" Stroke="#c8c8db" StrokeThickness="1.6" Data="M0 0 L5 5 10 0"/></Border>
+ <Border x:Name="b" Background="#262736" BorderBrush="#39394c" BorderThickness="1" CornerRadius="14"><Path HorizontalAlignment="Right" Margin="0,0,14,0" VerticalAlignment="Center" Stroke="#c8c8db" StrokeThickness="1.6" Data="M0 0 L5 5 10 0"/></Border>
  <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#be8cff"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#be8cff"/></Trigger></ControlTemplate.Triggers>
  </ControlTemplate></ToggleButton.Template></ToggleButton>
  <ContentPresenter IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center" Margin="13,0,32,0"/>
@@ -60,6 +60,20 @@
  <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border CornerRadius="3" Background="#545467" Width="6" MinHeight="12"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
  <Track.IncreaseRepeatButton><RepeatButton Template="{StaticResource Empty}" Command="ScrollBar.PageDownCommand"/></Track.IncreaseRepeatButton>
  </Track></Grid></ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style x:Key="JellyPlay" TargetType="Button">
+ <Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value>
+ <ControlTemplate TargetType="Button"><Grid>
+  <Border Background="#7C52B5" CornerRadius="24"/>
+  <Border x:Name="face" Margin="0,0,0,3" Background="{TemplateBinding Background}" CornerRadius="24" BorderThickness="1" BorderBrush="#80FFFFFF">
+   <Grid><Border x:Name="shine" CornerRadius="23"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#66FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset=".68"/></LinearGradientBrush></Border.Background></Border>
+   <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/></Grid>
+  </Border>
+ </Grid><ControlTemplate.Triggers>
+ <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="shine" Property="Background" Value="#40FFFFFF"/></Trigger>
+ <Trigger Property="IsPressed" Value="True"><Setter TargetName="face" Property="Margin" Value="0,3,0,0"/></Trigger>
+ <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".6"/></Trigger>
+ </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
 </Style>
 </ResourceDictionary>
 

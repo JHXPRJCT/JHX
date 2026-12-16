@@ -25,7 +25,7 @@ partial class JHX {
   var readout=Txt(names[i],14,violet,true);var h=Row(Txt(label,14,ink,true),readout);
   var sl=new Slider{Minimum=0,Maximum=vals.Length-1,Value=i,IsSnapToTickEnabled=true,TickFrequency=1,SmallChange=1,LargeChange=1,IsMoveToPointEnabled=true,Margin=M(0,9,0,1),Foreground=C(violet)};
   sl.ValueChanged+=(s,e)=>{int n=(int)Math.Round(sl.Value);v[key]=vals[n];readout.Text=names[n];dirty=true;Update();changed?.Invoke();};
-  var b=Box(Stack(h,sl));b.ToolTip=tip;b.Padding=M(17,11,17,10);Add(b);return sl;
+  var b=Box(Stack(h,sl));b.Tag=key;b.ToolTip=tip;b.Padding=M(17,11,17,10);Add(b);return sl;
  }
  const string scales="ultra performance|performance|balanced|quality|ultra quality|native";
  string ScaleText=>en?"Ultra Performance|Performance|Balanced|Quality|Ultra Quality|Native 1:1":"Ultra Performans|Performans|Dengeli|Kalite|Ultra Kalite|Native 1:1";
@@ -80,15 +80,15 @@ partial class JHX {
   foreach(var a in options){
    if(category!=4&&category!=Category(a[0]))continue;
    var title=a[en?3:2];var tip=a[en?5:4];
-   if(a[0]=="rt_local_shadows"&&ShadowProfile()){
-    var guard=Field("localShadowGuard",T("4K kareli gölge düzeltmesi","4K shadow band workaround"),"0|1",T("Kapalı|Otomatik","Off|Auto"));
+   if(a[0]=="rt_local_shadows"){
+    var guard=Field("localShadowGuard",T("RT yerel gölge koruması","Local RT shadow guard"),"0|1",T("Kapalı|Otomatik","Off|Auto"));
     guard.SelectionChanged+=(s,e)=>Draw();
     if(v["localShadowGuard"]=="1")
-     Note(T("RT yerel gölgeler Orta seçildiğinde oyun Varsayılan değerini kullanır. Bu profilde gölge ayrıntısı Düşük seviyesine iner. Kayıtlı seçiminiz korunur.",
-      "Medium ray-traced local shadows use the game default, which lowers shadow detail to Low on this profile. Your saved selection is preserved."));
+     Note(T("RT yerel gölgeler Orta seçildiğinde oyun Varsayılan değerini kullanır. Ayrıntı düzeyi konsol profiline göre değişebilir. Kayıtlı seçiminiz korunur.",
+      "Medium ray-traced local shadows use the game default, whose detail depends on the console profile. Your saved selection is preserved."));
    }
    if(LightKey(a[0])&&v["nightLighting"]=="1"){
-    Add(Box(Row(Txt(title,14,ink,true),Txt(NameFor(EffectiveQuality(a[0]))+T("  ·  Gece","  ·  Night"),14,mint,true))));
+    Add(Box(Row(Txt(title,14,ink,true),Txt(NameFor(EffectiveQuality(a[0]))+T("  ·  Gece","  ·  Night"),14,mint,true))));body.Children[body.Children.Count-1].SetValue(FrameworkElement.TagProperty,a[0]);
     continue;
    }
    if(a[1]=="default|off|on")Field(a[0],title,a[1]).ToolTip=tip;

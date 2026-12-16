@@ -11,7 +11,7 @@ partial class JHX {
   {"CORES","default|fast|spread|free|title"},{"startShaders","default|nowait|demand"},
   {"PIPELINE_WAIT_MS","default|0|2|4|8|12|16|24|32"},
   {"prepCap","default|1|2|3|4|6|8|10|12|16|24|32"},{"IN_PLAY_WORKERS","default|1|2|3|4|6|8"},
-  {"diagnoseGpu","default|1"},{"CULL_FIRST",flags},{"SHADOW_WAIT",flags},{"D3D_BG_WORK",flags},
+  {"gpuStrict","default|1"},{"diagnoseGpu","default|1"},{"CULL_FIRST",flags},{"SHADOW_WAIT",flags},{"D3D_BG_WORK",flags},
   {"KEPT_MIPS_MB","default|64|96|128|160|256|384|512|768|1024|1536|2048"},
   {"cardPercent","default|70|75|80|85|90"},{"cardMB","default|2560|3072|3584|4096|5120|6144|7168|8192|10240|12288|14336|16384"},
   {"RESIDENCY_PRIORITY",flags},{"WC_KEEP",flags},{"FAST_HEAP_TABLES",flags},
@@ -29,6 +29,7 @@ partial class JHX {
  void PerfPlan(ProcessStartInfo si,bool preload){
   var env=si.EnvironmentVariables;
   if(!preload&&v["diagnoseGpu"]=="1")env["LARP_D3D12_DRED"]="1";
+  if(!preload&&v["gpuStrict"]=="1"){env["LARP_SMART_SPLIT"]="0";env["LARP_RT_PARALLEL_BLAS"]="0";}
   env["LARP_PANEL_OPACITY"]="50";
   if(preload||v["UPSCALER"]!="dlss")env.Remove("LARP_JHX_HISTORY_GAP");
   else if(v["JHX_HISTORY_GAP"]=="default")env["LARP_JHX_HISTORY_GAP"]="1";
@@ -76,6 +77,8 @@ partial class JHX {
    Slide("PIPELINE_WAIT_MS",T("Geç kalan shader için bekleme","Late shader wait"),tuning["PIPELINE_WAIT_MS"],T("Varsayılan|Tam bekle","Default|Full wait")+"|2 ms|4 ms|8 ms|12 ms|16 ms|24 ms|32 ms");
    Note(T("Kısa bekleme sürelerinde bazı nesneler derleme tamamlanana kadar görünmeyebilir.","Short waits can hide objects until compilation finishes."));
    Flag("CULL_FIRST","Görünürlük hesaplarına öncelik","Prioritize visibility checks");
+   Field("gpuStrict",T("GPU kilitlenmesi · uyumluluk denemesi","GPU hang · compatibility test"),"default|1",T("Kapalı|Açık","Off|On"));
+   Note(T("Tekrarlayan GPU hatalarında deneyin. RT yapılarını sırayla oluşturur ve dolaylı komut sınırlarını korur. FPS etkilenebilir.","Try after repeated device loss. Serializes RT builds and retains indirect dispatch clamps. May affect FPS."));
    Field("diagnoseGpu",T("GPU çökme kaydı · DRED","GPU crash diagnostics · DRED"),"default|1",T("Kapalı|Açık","Off|On"));
    Note(T("0x887A0005 tekrarlanıyorsa bir oturum için açın. Ek kayıt FPS’yi düşürebilir. Testten sonra kapatın.","Enable for one session if 0x887A0005 repeats. Logging can affect FPS. Turn it off afterwards."));
    Flag("SHADOW_WAIT","Gölge shader’larını bekle","Wait for shadow shaders");

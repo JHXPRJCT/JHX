@@ -9,7 +9,7 @@ using Paths=System.IO.Path;
 partial class JHX {
  void TestRelease(List<string> results){
   void Check(bool ok,string label){if(!ok)throw new Exception(label);}
-  Check(InstalledVersion==new Version(1,3,3,0)&&TagVersion("v1.3.10")>InstalledVersion,"version");
+  Check(InstalledVersion==new Version(1,3,4,0)&&TagVersion("v1.3.10")>InstalledVersion,"version");
   Check(NightPreset(5,8192)&&!NightPreset(3,8192)&&!NightPreset(5,4096)&&!NightPreset(6,8192),"night defaults");
   Check(Plan().EnvironmentVariables["LARP_D3D12_DRED"]==null,"DRED opt in");
   v["diagnoseGpu"]="1";
@@ -44,15 +44,15 @@ partial class JHX {
    z.CreateEntryFromFile(Assembly.GetExecutingAssembly().Location,"JHX/"+LauncherFile);
    using(var o=new StreamWriter(z.CreateEntry("JHX/bin/JHX.exe").Open()))o.Write("new");
   }
-  var a=new MenuAsset{name="JHX-v1.3.3-Update.zip",size=new FileInfo(zip).Length,digest="sha256:"+Digest(zip),browser_download_url="https://github.com/"+RepoId+"/releases/download/v1.3.3/JHX-v1.3.3-Update.zip"};
-  var r=new MenuRelease{tag_name="v1.3.3",assets=new[]{a}};
-  var prior=TagVersion("v1.3.2");
-  Check(AvailableTag(r,prior)=="v1.3.3"&&AvailableTag(r,InstalledVersion)==null,"newer only");
+  var a=new MenuAsset{name="JHX-v1.3.4-Update.zip",size=new FileInfo(zip).Length,digest="sha256:"+Digest(zip),browser_download_url="https://github.com/"+RepoId+"/releases/download/v1.3.4/JHX-v1.3.4-Update.zip"};
+  var r=new MenuRelease{tag_name="v1.3.4",assets=new[]{a}};
+  var prior=TagVersion("v1.3.3");
+  Check(AvailableTag(r,prior)=="v1.3.4"&&AvailableTag(r,InstalledVersion)==null,"newer only");
   r.draft=true;Check(AvailableTag(r,prior)==null,"ignore draft");r.draft=false;
   r.prerelease=true;Check(AvailableTag(r,prior)==null,"ignore pre-release");r.prerelease=false;
   var lang=en;newerTag=r.tag_name;en=false;Draw();
-  Check(upgrade.Content.ToString()=="Yeni sürüm var · v1.3.3","Turkish notice");
-  en=true;Draw();Check(upgrade.Content.ToString()=="Update available · v1.3.3","English notice");
+  Check(upgrade.Content.ToString()=="Yeni sürüm var · v1.3.4","Turkish notice");
+  en=true;Draw();Check(upgrade.Content.ToString()=="Update available · v1.3.4","English notice");
   en=lang;newerTag=null;Draw();results.Add("Release notification TR/EN, latest only OK");
   Check(SelectUpdate(r,TagVersion("v1.3"))==a&&SelectUpdate(r,InstalledVersion)==null,"release selection");
   CheckPackage(zip,a);
@@ -73,7 +73,7 @@ partial class JHX {
   stage=P("unpacked2");ExtractUpdate(zip,stage,InstalledVersion);
   bool ok=false;ReplaceRuntime(root,stage,P("backup"),()=>ok=true);
   Check(ok&&Read(host)=="new"&&Read(Paths.Combine(root,"JHX.cfg"))=="keep"&&Read(P(@"backup\bin\JHX.exe"))=="original","commit");
-  results.Add("1.3.3 version, night presets, device loss, URL, hash, ZIP path, locked launcher rollback, backup and install OK");
+  results.Add("1.3.4 version, night presets, device loss, URL, hash, ZIP path, locked launcher rollback, backup and install OK");
   if(Environment.GetEnvironmentVariable("JHX_LIVE_RELEASE_TEST")=="1"){
    var live=Lookup<MenuRelease>(ReleaseApi);SelectUpdate(live,InstalledVersion);results.Add("Live GitHub "+live.tag_name);
   }

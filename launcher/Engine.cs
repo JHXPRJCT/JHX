@@ -20,7 +20,7 @@ partial class JHX {
  string T(string tr,string eng)=>en?eng:tr;
  Dictionary<string,string> v=new Dictionary<string,string>();
  static readonly Dictionary<string,string> defaults=new Dictionary<string,string>{
- {"nightLighting","0"},{"localShadowGuard","1"},
+ {"dlcUltimate","0"},{"dlcVice","0"},{"nightLighting","0"},{"localShadowGuard","1"},
  {"RESOLUTION","1920x1080"},{"DISPLAY_MODE","borderless"},{"FRAME_RATE","30"},{"UPSCALER","dlss"},{"UPSCALER_SCALE","quality"},{"SHARPENING",InitialSharpness},{"REFLEX","boost"},{"TEXTURE_DETAIL","default"},{"FIRST_PERSON","off"},{"HUD_SCALE","default"},{"HUD_PLACEMENT","default"},{"EXPOSURE","default"},
  {"console","series-s"},{"budget","3500"},{"input","auto"},{"DS_TRIGGERS","1"},{"KEYBOARD_DRIVING","0"},{"AUDIO_LOCK","1"},{"AUDIO_PRIO","2"},{"ASYNC_DSP","1"},{"ASYNC_OPUS","1"},{"ALIAS_OVERLAP_LIMIT","1"},{"LPT_DYNAMIC_POP","0"},{"PRELOAD_THREADS","medium"},{"balance","0"},{"SKIP_INTRO","1"},{"MFG_UNLOCKER","0"},{"frame_generation","off"},{"frame_generator","default"},{"language","default"},{"lod_scale","default"},{"grass_lod","default"},{"motion_blur","default"},{"water_quality","default"},{"texture_quality","default"},{"reflection_quality","default"},{"directional_shadow_quality","default"},{"volumetrics_quality","default"},{"mirror_quality","default"}
  };
@@ -86,6 +86,7 @@ partial class JHX {
   var env=si.EnvironmentVariables; env["JHX_UI_LANG"]=en?"en":"tr"; env["JHX_AR_FONT"]=ActiveTranslation()=="ar"?"1":"0";
   foreach(string k in env.Keys.Cast<string>().Where(s=>s.StartsWith("LARP_",StringComparison.OrdinalIgnoreCase)).ToList())env.Remove(k);
   Action<string,string> put=(k,x)=>env["LARP_"+k]=x;
+  if(!preload){var ids=SelectedDlc();if(ids.Length!=0)put("OWNED",ids);}
   put("ROOT",Root.TrimEnd('\\'));put("GAME_DIR",dir);put("GAME_EXE",Path.Combine(dir,gameExe));
   put("CACHE_DIR",P("cache"));put("DATA_DIR",P("data"));put("LOG","info");
   if(activeSaves!=null&&!preload)put("JHX_SAVE_DIR",P(Saves));
@@ -112,11 +113,19 @@ partial class JHX {
  static void Run(ProcessStartInfo info,string path,Action<string> observe=null){
   using(var w=new StreamWriter(path,false,new UTF8Encoding(false)))
   using(var p=new Process{StartInfo=info}){
-    w.AutoFlush=true;bool lost=false;
-    DataReceivedEventHandler record=(s,e)=>{if(e.Data!=null)lock(w){if(SessionSignals.Lost(e.Data))lost=true;w.WriteLine(e.Data);observe?.Invoke(e.Data);}};
+    w.AutoFlush=true;bool lost=false,hung=false;
+    DataReceivedEventHandler record=(s,e)=>{if(e.Data!=null)lock(w){if(SessionSignals.Lost(e.Data)){lost=true;hung|=SessionSignals.Hung(e.Data);}w.WriteLine(e.Data);observe?.Invoke(e.Data);}};
     p.OutputDataReceived+=record;p.ErrorDataReceived+=record;p.Start();p.BeginOutputReadLine();p.BeginErrorReadLine();p.WaitForExit();
-    if(lost||unchecked((uint)p.ExitCode)==0x887A0005u)throw new Exception((unchecked((uint)p.ExitCode)==0x887A0005u?"0x887A0005":"GPU")+" · "+Path.GetFileName(path)+"\n"+(info.EnvironmentVariables["JHX_UI_LANG"]=="tr"?"GPU bağlantısı kesildi. Oturumlar sekmesindeki VRAM aşımını kontrol edin. Tekrarlanırsa Performans → Shader ve CPU → DRED ile kayıt alın.":"GPU device removed. Check VRAM pressure in Sessions. If it repeats, enable DRED under Performance → Shaders and CPU."));
-    if(p.ExitCode!=0)throw new Exception("0x"+p.ExitCode.ToString("X8")+"  ·  "+Path.GetFileName(path));
+    uint code=unchecked((uint)p.ExitCode);
+    hung|=code==0x887A0006u;
+    if(lost||hung||code==0x887A0005u){
+     bool tr=info.EnvironmentVariables["JHX_UI_LANG"]=="tr";
+     string reason=hung?(tr?"GPU kilitlendi":"GPU hung"):(tr?"GPU aygıtı kaybedildi":"GPU device lost");
+     string hint=info.EnvironmentVariables["LARP_D3D12_DRED"]=="1"?
+      (tr?"Tanı açık. Günlüğü inceleyin.":"Diagnostics enabled. Review the log."):
+      (tr?"Performans → Shader ve CPU bölümünden bir oturum için DRED kaydını açabilirsiniz.":"For one diagnostic run, enable DRED in Performance → Shaders and CPU.");
+     throw new Exception(reason+(hung?" (0x887A0006)":" (0x887A0005)")+"\n"+Path.GetFileName(path)+"\n"+hint);
+    }    if(p.ExitCode!=0)throw new Exception("0x"+p.ExitCode.ToString("X8")+"  ·  "+Path.GetFileName(path));
   }
  }
  void ReadBack(string key,string value){
