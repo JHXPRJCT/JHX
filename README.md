@@ -1,26 +1,25 @@
 # JHX
 
-**Windows x64 · v1.3.3 Hotfix**　 [Türkçe](#türkçe) · [English](#english) · [Sürüm notları / Release notes](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.3)
+**Windows x64 · v1.3.4**　 [Türkçe](#türkçe) · [English](#english) · [Sürüm notları / Release notes](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.4)
 
-[**Tam kurulum / Full install**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.3/JHX-v1.3.3-Windows-x64.zip) · [**Güncelleme / Update**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.3/JHX-v1.3.3-Update.zip) · [Kaynak ve lisans / Source and license](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.3/JHX-v1.3.3-source-and-license.zip)
+[**Tam kurulum / Full install**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Windows-x64.zip) · [**Güncelleme / Update**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Update.zip) · [Kaynak ve lisans / Source and license](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-source-and-license.zip)
 
-> [!IMPORTANT]
-> **v1.3.3 Hotfix** — NVIDIA, Series X, 4K ve DLSS Performans kullanıldığında RT yerel gölgeleri Orta’dan oyunun Varsayılan değerine alarak kareli bantları giderir. Test edilen sahnede bu değer Düşük’tür. Başlatıcı ayarlarından kapatılabilir.
+> **DLC** sekmesinde sahip olduğunuz iki ek paketi profil bazında seçebilirsiniz. İkisi de başlangıçta kapalıdır. Gerekli dosyalar kurulumunuzda bulunmalıdır. Yeni ana ekranda **Ctrl+F** ile ayarları arayın. Telefon galerisi boşsa oyunu kapatıp **Telefon fotoğraflarını al** ile kayıtlı JPEG’leri dışa aktarın. **F12** ayrıca kare PNG kaydeder (8 bit SDR). RT yerel gölge koruması artık sekiz profilde de Orta seçimine uygulanır.
 >
-> **v1.3.3 Hotfix** — On NVIDIA, Series X, 4K and DLSS Performance, the launcher resolves shadow bands by switching Medium ray-traced local shadows to the game default, Low in the tested scene. You can turn this off in the launcher.
+> **DLC** now lets you select two owned add-ons per profile. Both start off and require the content to be installed. Search settings with **Ctrl+F**. If the phone gallery is empty, close the game and use **Export phone photos** to recover saved JPEGs. **F12** saves a separate square PNG in 8-bit SDR. The local RT shadow guard now covers Medium on all eight profiles.
 
-**v1.3 / v1.3.1 / v1.3.2 → v1.3.3** — Bir kez elle güncelleyin. Oyunu ve başlatıcıyı kapatın. Güncelleme ZIP’indeki `JHX` klasörünü mevcut klasörle birleştirin. Sonraki uyumlu kararlı sürümler için başlatıcıda **Yeni sürüm var** bildirimi görünür.
+**v1.3.3 → v1.3.4** · Oyunu kapatıp başlatıcıdaki GitHub güncellemesini onaylayın. / Close the game and confirm the GitHub update in the launcher.
 
-**v1.3 / v1.3.1 / v1.3.2 → v1.3.3** — Update manually once. Close the game and launcher. Merge the `JHX` folder from the update ZIP into your installation. The launcher shows **Update available** for future compatible stable releases.
+**v1.3 / v1.3.1 / v1.3.2 → v1.3.4** · Bir kez elle güncelleyin. Yedek alın, oyunu ve başlatıcıyı kapatın. Güncelleme ZIP’indeki `JHX` klasörünü mevcut klasörle birleştirin. / Update manually once. Back up your files, close the game and launcher, then merge the `JHX` folder from the update ZIP into your installation.
 
 ## Hızlı başlangıç · Quick start
 
 | Adım | Türkçe | English |
 | :---: | --- | --- |
-| **1** | [Windows x64 ZIP’ini indirin](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.3/JHX-v1.3.3-Windows-x64.zip) ve **Tümünü ayıkla**’yı seçin. | [Download the Windows x64 ZIP](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.3/JHX-v1.3.3-Windows-x64.zip) and choose **Extract All**. |
+| **1** | [Windows x64 ZIP’ini indirin](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Windows-x64.zip) ve **Tümünü ayıkla**’yı seçin. | [Download the Windows x64 ZIP](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Windows-x64.zip) and choose **Extract All**. |
 | **2** | Çıkardığınız **JHX** klasöründe `JHXlauncher.exe` dosyasına çift tıklayın. | Open the extracted **JHX** folder, double-click `JHXlauncher.exe` and select **EN**. |
 | **3** | **Oyun seç**’e tıklayın. Kendi oyun klasörünüzden aşağıdaki dosyayı seçin. | Click **Select game** and choose the file shown below from your own game folder. |
-| **4** | **Oyna → ▶ Başlat** ile oyuna girin. | Choose **Play → ▶ Launch** to start the game. |
+| **4** | **Oyna** ile oyuna girin. | Choose **Play** to start the game. |
 
 > **Oyun dosyası / Game executable** · `game_scarlett_master.exe`<br>
 > Oyun ayrı kurulur. Bu dosya ZIP’te yoktur. / You need a separate game installation. This file is not included in the ZIP.
@@ -33,12 +32,12 @@ JHX ile grafik profili seçebilir, shader hazırlayabilir ve ana kaydınızı de
 
 ### İlk kurulum ve oyuna giriş
 
-1. **Doğru paketi indirin.** [Releases](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.3) sayfasında **Assets** bölümünü açın. `JHX-v1.3.3-Windows-x64.zip` dosyasını seçin. Launcher’ı çalıştırmak için kaynak kodu indirmeniz gerekmez.
+1. **Doğru paketi indirin.** [Releases](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.4) sayfasında **Assets** bölümünü açın. `JHX-v1.3.4-Windows-x64.zip` dosyasını seçin. Launcher’ı çalıştırmak için kaynak kodu indirmeniz gerekmez.
 2. **Klasörün tamamını çıkarın.** ZIP’e sağ tıklayıp **Tümünü ayıkla**’yı seçin. Belgeler gibi yazma izniniz olan bir konum kullanın. `bin` klasörünü ve launcher’ı bir arada tutun.
 3. **Launcher’ı açın.** Çıkardığınız klasörde `JHXlauncher.exe` dosyasına çift tıklayın. Windows dosya uzantılarını gizliyorsa adı **JHXlauncher** olarak görünür.
-4. **Oyunu bağlayın.** **Oyun seç**’e basın. Kendi oyun kurulumunuzdaki `game_scarlett_master.exe` dosyasını seçip **Aç**’a tıklayın. Düğme **▶ Başlat** olarak değişir. Oyun klasörünü taşırsanız **Kurulum → Göz at** ile yeni konumu seçin.
+4. **Oyunu bağlayın.** **Oyun seç**’e basın. Kendi oyun kurulumunuzdaki `game_scarlett_master.exe` dosyasını seçip **Aç**’a tıklayın. Düğme **Oyna** olarak değişir. Oyun klasörünü taşırsanız **Kurulum → Göz at** ile yeni konumu seçin.
 5. **İlk denemeyi yapın.** Önerilen profili inceleyin. Performansı ölçmek için ilk açılışta kare üretimini kapalı tutun. İsterseniz **Shader → Shaderları hazırla** ile ön hazırlığı çalıştırıp bitmesini bekleyin.
-6. **Oyna → ▶ Başlat**’a tıklayın. Launcher ayarlarınızı kaydedip simge durumuna küçülür. Oyun ayrı bir pencerede açılır. Sonraki açılışlarda oyun klasörü değişmediyse doğrudan **Başlat**’ı kullanabilirsiniz.
+6. **Oyna**’ya tıklayın. Launcher ayarlarınızı kaydedip simge durumuna küçülür. Oyun ayrı bir pencerede açılır. Sonraki açılışlarda oyun klasörü değişmediyse doğrudan **Oyna**’yı kullanabilirsiniz.
 
 <details>
 <summary><strong>Açılmıyor mu? Klasör yapısı ve sık karşılaşılan sorunlar</strong></summary>
@@ -99,12 +98,12 @@ Use JHX to configure graphics, prepare shaders and try different saves while kee
 
 ### Setup and first launch
 
-1. **Choose the Windows package.** Open **Assets** on the [release page](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.3) and download `JHX-v1.3.3-Windows-x64.zip`. You can run the launcher without downloading the source code.
+1. **Choose the Windows package.** Open **Assets** on the [release page](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.4) and download `JHX-v1.3.4-Windows-x64.zip`. You can run the launcher without downloading the source code.
 2. **Extract the entire folder.** Right-click the ZIP, choose **Extract All** and select a writable location such as Documents. Keep the launcher and its `bin` folder together.
 3. **Open the launcher.** Double-click `JHXlauncher.exe` in the extracted folder and select **EN**. If Windows hides file extensions, look for **JHXlauncher**.
-4. **Connect your game.** Click **Select game**, browse to `game_scarlett_master.exe` in your own installation and click **Open**. The button changes to **▶ Launch**. If you move the game later, use **Setup → Browse** to update the path.
+4. **Connect your game.** Click **Select game**, browse to `game_scarlett_master.exe` in your own installation and click **Open**. The button changes to **Play**. If you move the game later, use **Setup → Browse** to update the path.
 5. **Check your profile.** Review the recommended settings. Leave frame generation off for your first performance check. Optionally, select **Shaders → Prepare shaders** and wait for preparation to finish.
-6. **Select Play → ▶ Launch.** The launcher saves your settings and minimizes while the game opens in a separate window. Next time, go straight to **Launch** unless you moved the game.
+6. **Select Play.** The launcher saves your settings and minimizes while the game opens in a separate window. Next time, go straight to **Play** unless you moved the game.
 
 <details>
 <summary><strong>Having trouble? Check the folder layout and common fixes</strong></summary>
@@ -161,7 +160,7 @@ JHX copies the files into its own folder and leaves the source intact.
 
 ### Kaynak kodu ve lisans / Source and license
 
-[**JHX-v1.3.3-source-and-license.zip**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.3/JHX-v1.3.3-source-and-license.zip)
+[**JHX-v1.3.4-source-and-license.zip**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-source-and-license.zip)
 
 JHX başlatıcısının ve motorunun kaynak kodları ile lisanslar yukarıdaki şifresiz arşivdedir. GitHub’ın otomatik oluşturduğu kaynak arşivleri yalnızca depo içeriğini kapsar.
 
