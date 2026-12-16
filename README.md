@@ -2,13 +2,12 @@
 
 **Windows x64 · v1.3.4**　 [Türkçe](#türkçe) · [English](#english) · [Sürüm notları / Release notes](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.4)
 
-[**Tam kurulum / Full install**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Windows-x64.zip) · [**Güncelleme / Update**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Update.zip) · [Kaynak ve lisans / Source and license](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-source-and-license.zip)
+[**Tam kurulum / Full install**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Windows-x64.zip) · [**Güncelleme / Update**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Update.zip)
 
 [**v1.3.3 → v1.3.4 · Kod değişiklikleri / Compare source**](https://github.com/JHXPRJCT/JHX/compare/1a552420b1f8a71379d0863720c4fac5f1b9bc52...1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8?w=1) · [Kaynak / Source](https://github.com/JHXPRJCT/JHX/tree/1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8) · [Derleme / Build](https://github.com/JHXPRJCT/JHX/blob/1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8/BUILD.md)
 
 > **DLC** sekmesinde sahip olduğunuz iki ek paketi profil bazında seçebilirsiniz. İkisi de başlangıçta kapalıdır. Gerekli dosyalar kurulumunuzda bulunmalıdır. Yeni ana ekranda **Ctrl+F** ile ayarları arayın. Telefon galerisi boşsa oyunu kapatıp **Telefon fotoğraflarını al** ile kayıtlı JPEG’leri dışa aktarın. **F12** ayrıca kare PNG kaydeder (8 bit SDR). RT yerel gölge koruması artık sekiz profilde de Orta seçimine uygulanır.
 >
-[**v1.3.3 → v1.3.4 · Kod değişiklikleri / Compare source**](https://github.com/JHXPRJCT/JHX/compare/1a552420b1f8a71379d0863720c4fac5f1b9bc52...1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8?w=1) · [Kaynak / Source](https://github.com/JHXPRJCT/JHX/tree/1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8) · [Derleme / Build](https://github.com/JHXPRJCT/JHX/blob/1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8/BUILD.md)
 
 > **DLC** now lets you select two owned add-ons per profile. Both start off and require the content to be installed. Search settings with **Ctrl+F**. If the phone gallery is empty, close the game and use **Export phone photos** to recover saved JPEGs. **F12** saves a separate square PNG in 8-bit SDR. The local RT shadow guard now covers Medium on all eight profiles.
 
@@ -159,13 +158,3 @@ JHX copies the files into its own folder and leaves the source intact.
 > **Tip** · With 4 GB of VRAM, start with the default memory budget. The FPS map estimates performance from another build’s benchmarks. Use the same route and camera when comparing runs.
 
 **Save imports** · Close the game first. Importing a save ZIP backs up existing slots before replacing them. The community archive contains 97 snapshots across 33 titles. A title may refer to the last completed mission. Choose an earlier save to replay it.
-
----
-
-### Kaynak kodu ve lisans / Source and license
-
-[**JHX-v1.3.4-source-and-license.zip**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-source-and-license.zip)
-
-JHX başlatıcısının ve motorunun kaynak kodları ile lisanslar yukarıdaki şifresiz arşivdedir. GitHub’ın otomatik oluşturduğu kaynak arşivleri yalnızca depo içeriğini kapsar.
-
-The unencrypted archive above contains the JHX launcher and engine sources and licenses. GitHub’s automatically generated archives contain only the repository snapshot.
