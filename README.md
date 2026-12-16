@@ -4,8 +4,12 @@
 
 [**Tam kurulum / Full install**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Windows-x64.zip) · [**Güncelleme / Update**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-Update.zip) · [Kaynak ve lisans / Source and license](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.4/JHX-v1.3.4-source-and-license.zip)
 
+[**v1.3.3 → v1.3.4 · Kod değişiklikleri / Compare source**](https://github.com/JHXPRJCT/JHX/compare/1a552420b1f8a71379d0863720c4fac5f1b9bc52...1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8?w=1) · [Kaynak / Source](https://github.com/JHXPRJCT/JHX/tree/1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8) · [Derleme / Build](https://github.com/JHXPRJCT/JHX/blob/1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8/BUILD.md)
+
 > **DLC** sekmesinde sahip olduğunuz iki ek paketi profil bazında seçebilirsiniz. İkisi de başlangıçta kapalıdır. Gerekli dosyalar kurulumunuzda bulunmalıdır. Yeni ana ekranda **Ctrl+F** ile ayarları arayın. Telefon galerisi boşsa oyunu kapatıp **Telefon fotoğraflarını al** ile kayıtlı JPEG’leri dışa aktarın. **F12** ayrıca kare PNG kaydeder (8 bit SDR). RT yerel gölge koruması artık sekiz profilde de Orta seçimine uygulanır.
 >
+[**v1.3.3 → v1.3.4 · Kod değişiklikleri / Compare source**](https://github.com/JHXPRJCT/JHX/compare/1a552420b1f8a71379d0863720c4fac5f1b9bc52...1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8?w=1) · [Kaynak / Source](https://github.com/JHXPRJCT/JHX/tree/1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8) · [Derleme / Build](https://github.com/JHXPRJCT/JHX/blob/1ec8353aeb9f71bdb7b8eefa17e11e1bfdd7bba8/BUILD.md)
+
 > **DLC** now lets you select two owned add-ons per profile. Both start off and require the content to be installed. Search settings with **Ctrl+F**. If the phone gallery is empty, close the game and use **Export phone photos** to recover saved JPEGs. **F12** saves a separate square PNG in 8-bit SDR. The local RT shadow guard now covers Medium on all eight profiles.
 
 **v1.3.3 → v1.3.4** · Oyunu kapatıp başlatıcıdaki GitHub güncellemesini onaylayın. / Close the game and confirm the GitHub update in the launcher.
