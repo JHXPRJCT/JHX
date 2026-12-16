@@ -1,0 +1,146 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Diagnostics;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using System.Globalization;
+using System.Threading.Tasks;
+
+partial class JHX {
+ static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
+ static string P(string s){
+  if(activeCache!=null&&UnderKey(s,"cache"))return activeCache+s.Substring(5);
+  if(activeSaves!=null&&UnderKey(s,Saves))return activeSaves+s.Substring(Saves.Length);
+  return Path.Combine(Root,s);
+ }
+ const string gameExe="game_scarlett_master.exe", ini=@"data\7952987A\settings.ini";
+ string dir="",log="",gpu=""; bool en=false,dirty=false,busy=false; int slot=0,page=0;
+ string T(string tr,string eng)=>en?eng:tr;
+ Dictionary<string,string> v=new Dictionary<string,string>();
+ static readonly Dictionary<string,string> defaults=new Dictionary<string,string>{
+ {"RESOLUTION","1920x1080"},{"DISPLAY_MODE","borderless"},{"FRAME_RATE","30"},{"UPSCALER","dlss"},{"UPSCALER_SCALE","quality"},{"SHARPENING","0.5"},{"REFLEX","boost"},{"TEXTURE_DETAIL","default"},{"FIRST_PERSON","off"},{"HUD_SCALE","default"},{"HUD_PLACEMENT","default"},{"EXPOSURE","default"},
+ {"console","series-s"},{"budget","3500"},{"input","auto"},{"DS_TRIGGERS","1"},{"KEYBOARD_DRIVING","0"},{"AUDIO_LOCK","1"},{"AUDIO_PRIO","2"},{"ASYNC_DSP","1"},{"ASYNC_OPUS","1"},{"ALIAS_OVERLAP_LIMIT","1"},{"LPT_DYNAMIC_POP","0"},{"PRELOAD_THREADS","medium"},{"balance","0"},{"SKIP_INTRO","1"},{"MFG_UNLOCKER","0"},{"frame_generation","off"},{"frame_generator","default"},{"language","default"},{"lod_scale","default"},{"grass_lod","default"},{"motion_blur","default"},{"water_quality","default"},{"texture_quality","default"},{"reflection_quality","default"},{"directional_shadow_quality","default"},{"volumetrics_quality","default"},{"mirror_quality","default"}
+ };
+ string Profile=>P("JHX-"+(slot+1)+".ini");
+ static string Read(string path)=>File.Exists(path)? File.ReadAllText(path).Trim():"";
+ static void Write(string path,string value){
+   string tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+   File.WriteAllText(tmp,value,new UTF8Encoding(false));
+   if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);
+ }
+ void LoadProfile(){
+   ResetSlot();
+   foreach(var l in ((slot==5&&Read(P("JHX.hw"))!=Fingerprint)?"":Read(Profile)).Split('\n')){
+    int i=l.IndexOf('=');if(i<=0)continue;
+    var k=l.Substring(0,i);var x=l.Substring(i+1).Trim();
+    if(v.ContainsKey(k)&&Regex.IsMatch(x,@"^[a-zA-Z0-9% ./+-]{1,36}$"))v[k]=x;
+   }
+   if(!Regex.IsMatch(v["budget"],"^(default|2000|2500|3000|3500|4000|5000|6000|7000|8000)$"))v["budget"]="3500";
+   foreach(var a in options)if(!a[1].Split('|').Contains(v[a[0]]))v[a[0]]="default";
+  ValidatePerf();
+  if(!res.Split('|').Contains(v["RESOLUTION"]))v["RESOLUTION"]=defaults["RESOLUTION"];
+  if(v["console"]!="series-x")v["console"]="series-s";
+   dirty=false;
+ }
+ void Init(){
+  LoadLocations();
+  if(!File.Exists(P(ini))){Directory.CreateDirectory(Path.GetDirectoryName(P(ini)));using(var f=typeof(JHX).Assembly.GetManifestResourceStream("defaults.ini"))using(var o=File.Open(P(ini),FileMode.CreateNew))f.CopyTo(o);}
+  foreach(var k in tuning.Keys)defaults[k]="default";
+  ReadWarm();ReadOptions();Detect();dir=Read(P("game-dir.txt")).Trim('"');
+  var meta=Read(P("JHX.cfg")).Split('|');en=meta[0]=="en";
+  slot=5;if(meta.Length>1)int.TryParse(meta[1],out slot);
+  if(slot<0||slot>=Slots.Length)slot=0;
+  LoadProfile();
+ }
+ void Meta()=>Write(P("JHX.cfg"),(en?"en":"tr")+"|"+slot);
+ void Save(){
+   if(slot==5)Write(P("JHX.hw"),Fingerprint);Write(Profile,string.Join("\r\n",v.Select(x=>x.Key+"="+x.Value))+"\r\n");Meta();dirty=false;
+ }
+ void ApplyIni(bool preload=false){
+   string path=P(ini);
+   if(!File.Exists(path))throw new IOException(T("Ayar dosyası bulunamadı.","Missing settings.ini."));
+   string s=File.ReadAllText(path);var old=s;
+   foreach(var k in defaults.Keys.Where(k=>options.Any(a=>a[0]==k)||k=="language"||k=="frame_generator"||k=="frame_generation")){
+     var re=new Regex(@"(?m)^"+Regex.Escape(k)+@"[ \t]*=[^\r\n]*");
+     if(!re.IsMatch(s))throw new IOException("settings.ini: "+k);
+     var value=k=="frame_generation"&&preload?"off":k=="frame_generator"&&(preload||v["frame_generation"]=="off"||v["frame_generation"]=="default")?"default":v[k];
+     s=re.Replace(s,k+" = "+value);
+   }
+   if(s!=old){Write(path+".bak",old);Write(path,s);}
+ }
+ bool HasGame=>!string.IsNullOrWhiteSpace(dir)&&Path.IsPathRooted(dir)&&File.Exists(Path.Combine(dir,gameExe));
+ bool Ready=>HasGame&&File.Exists(P(@"bin\JHX.exe"))&&File.Exists(P(ini))&&Directory.Exists(P(@"bin\shader-replace"));
+ ProcessStartInfo Plan(bool preload=false){
+  var a=Choose(FreeMB(),Limited);
+  string exe=P(@"bin\JHX.exe");
+  string args="run \""+Path.Combine(dir,gameExe)+"\" --console "+v["console"]+" --execute";
+  if(a.budget!="default")args+=" --stream-budget "+a.budget;
+  var si=new ProcessStartInfo(exe,args){WorkingDirectory=Root,UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
+  var env=si.EnvironmentVariables;
+  foreach(string k in env.Keys.Cast<string>().Where(s=>s.StartsWith("LARP_",StringComparison.OrdinalIgnoreCase)).ToList())env.Remove(k);
+  Action<string,string> put=(k,x)=>env["LARP_"+k]=x;
+  put("ROOT",Root.TrimEnd('\\'));put("GAME_DIR",dir);put("GAME_EXE",Path.Combine(dir,gameExe));
+  put("CACHE_DIR",P("cache"));put("DATA_DIR",P("data"));put("LOG","info");
+  if(activeSaves!=null&&!preload)put("JHX_SAVE_DIR",P(Saves));
+  put("DLSS_PATH",P(@"bin\dlss"));put("FSR_PATH",P(@"bin\fsr"));put("SHADER_REPLACE",P(@"bin\shader-replace"));
+  put("CONTROLS",v["input"]=="keys"?"mnk":v["input"]=="auto"?"auto":"pad");put("PROMPTS",v["input"].StartsWith("ps")?"playstation":v["input"]);
+  foreach(var kv in v)if(char.IsUpper(kv.Key[0])&&kv.Value!="default")put(kv.Key,kv.Value);
+  if(v["input"]=="ps4"){put("DS_TRIGGERS","0");put("DS_HAPTICS","0");}
+  env["JHX_GPU"]=gpu.Replace("NVIDIA GeForce ","").Replace("AMD Radeon ","").Replace(" Laptop GPU","M");
+  try{string cpu=Convert.ToString(Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0","ProcessorNameString",""));
+   env["JHX_CPU"]=Regex.Replace(cpu,@"(Intel\(R\)|Core\(TM\)|AMD|\d+th Gen|CPU|Processor|@.*|\d+-Core)","").Trim();
+  }catch{}
+  env["JHX_MODE"]=(v["console"]=="series-s"?"S":"X")+" / "+v["RESOLUTION"]+" / "+v["UPSCALER"].ToUpperInvariant()+(v["UPSCALER"]=="off"?"":" "+v["UPSCALER_SCALE"]);
+  bool fg=!preload&&v["frame_generation"]!="off"&&v["frame_generation"]!="default";
+  if(fg&&NeedsCompat){
+   put("MFG_UNLOCKER","1");put("MFG_UNLOCKER_DLL",P(CompatFile));
+   put("STREAMLINE_DIR",P(@"bin\streamline"));
+   if(v["frame_generator"]=="dlss")put("FG_BACKEND","streamline");
+  }else if(!Modern||!fg||v["frame_generator"]=="anr"||v["frame_generator"]=="fsr"||v["frame_generator"]=="mvfg")put("MFG_UNLOCKER","0");
+  if(preload)put("NO_MODS","1");
+  Tune(si,a,preload);PerfPlan(si,preload);
+  put("LPT_DYNAMIC_POP","0");return si;
+ }
+ static void Run(ProcessStartInfo info,string path,Action<string> observe=null){
+  using(var w=new StreamWriter(path,false,new UTF8Encoding(false)))
+  using(var p=new Process{StartInfo=info}){
+    w.AutoFlush=true;
+    DataReceivedEventHandler record=(s,e)=>{if(e.Data!=null)lock(w){w.WriteLine(e.Data);observe?.Invoke(e.Data);}};
+    p.OutputDataReceived+=record;p.ErrorDataReceived+=record;p.Start();p.BeginOutputReadLine();p.BeginErrorReadLine();p.WaitForExit();
+    if(p.ExitCode!=0)throw new Exception("0x"+p.ExitCode.ToString("X8")+"  ·  "+Path.GetFileName(path));
+  }
+ }
+ void Launch()=>StartSession(null);
+ async void StartSession(PointSave point){
+  if(busy)return;
+  try{
+   if(!HasGame){Browse();if(point==null||!HasGame)return;}
+   if(!Ready)throw new IOException(T("JHX dosyaları eksik. Kurulum sekmesini kontrol et.","Missing JHX files. Check Setup."));
+
+   if(Process.GetProcessesByName("JHX").Any(p=>{try{return String.Equals(p.MainModule.FileName,P(@"bin\JHX.exe"),StringComparison.OrdinalIgnoreCase);}catch{return false;}finally{p.Dispose();}}))throw new Exception(T("Oyun zaten açık.","Game already running."));
+   CheckLocations();
+   foreach(var s in new[]{"cache","data","logs","mods"})Directory.CreateDirectory(P(s));
+   ValidateFG();Save();ApplyIni();var start=Plan();if(point!=null)PrepareReplay(point,start);else KeepHistory();log=P(@"logs\jhx-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".log");
+   stats=new Counters();failed=false;busy=true;Draw();WindowState=System.Windows.WindowState.Minimized;
+   var nr=StartNr();
+   var source=point==null?Saves:start.EnvironmentVariables["LARP_DATA_DIR"].Substring(Root.Length).TrimStart((char)92)+@"\7952987A\saves";
+   try{using(var watch=WatchStory(source)){await Task.Run(()=>Run(start,log,Observe));}}finally{StopNr(nr);KeepHistory(source);}
+   if(point!=null)return;
+   foreach(var l in File.ReadLines(P(ini))){
+    var pair=l.Split('=');if(pair.Length!=2)continue;
+    if(pair[0].Trim()=="frame_generation"||pair[0].Trim()=="frame_generator"&&(pair[1].Trim()!="default"||v["frame_generation"]!="off"))v[pair[0].Trim()]=pair[1].Trim();
+    var a=options.FirstOrDefault(x=>x[0]==pair[0].Trim());
+    if(a!=null&&a[1].Split('|').Contains(pair[1].Trim()))v[a[0]]=pair[1].Trim();
+   }
+   Save();
+  }catch(Exception ex){WindowState=System.Windows.WindowState.Normal;Error(ex);}
+  finally{pagePoints=null;if(busy){busy=false;WindowState=System.Windows.WindowState.Normal;Draw();Activate();}}
+ }
+}
+
+
+
+
+

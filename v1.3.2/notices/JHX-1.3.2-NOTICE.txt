@@ -1,0 +1,6 @@
+JHX v1.3.2 • 2026-12-15
+Modified launcher, card memory accounting, dynamic controller and frame generation.
+Streamline motion scale correction follows JHX Skodar's convention and the fix described by larp-more-better in issue #53 (GPL-3.0-or-later).
+https://github.com/larp-more-better/larp-more-better/releases/tag/v0.5.2-hotfix-experimental
+Source reference 42e16440d910e763f89e2eaa5742f247d154e083.
+See the included source and license files.

@@ -1,0 +1,238 @@
+//! HDR10 presentation (`LARP_HDR=1`): queries the host display's HDR luminance
+//! via `IDXGIOutput6::GetDesc1` for `XDisplayTryEnableHdrMode` and configures
+//! the swap chain color space (`DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020`).
+//!
+//! Ported from Darner (`host/hdr.rs`, GPL-3.0-or-later).
+
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+
+use windows::Win32::Graphics::Dxgi::Common::{
+    DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020, DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709,
+    DXGI_FORMAT, DXGI_FORMAT_R10G10B10A2_UNORM,
+};
+use windows::Win32::Graphics::Dxgi::{
+    CreateDXGIFactory1, DXGI_OUTPUT_DESC1, IDXGIFactory1, IDXGIOutput6, IDXGISwapChain3,
+};
+use windows::core::Interface;
+
+static HDR_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+static MENU_HDR: AtomicBool = AtomicBool::new(false);
+static UI_WHITE: AtomicU32 = AtomicU32::new(0);
+static SCENE: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
+
+pub fn ask_output(value: Option<f64>) {
+    MENU_HDR.store(value == Some(1.0), Ordering::Relaxed);
+}
+
+fn bounded(value: Option<f64>, min: f64, max: f64, default: f64) -> f32 {
+    value.filter(|v| v.is_finite()).map(|v| v.clamp(min, max)).unwrap_or(default) as f32
+}
+
+pub fn ask_white(value: Option<f64>) {
+    UI_WHITE.store(bounded(value, 80., 500., 0.).to_bits(), Ordering::Relaxed);
+}
+
+pub fn ask_scene(value: Option<f64>) {
+    SCENE.store((bounded(value, 50., 200., 100.) / 100.).to_bits(), Ordering::Relaxed);
+}
+
+pub(crate) fn scene_gain() -> f32 {
+    f32::from_bits(SCENE.load(Ordering::Relaxed))
+}
+
+#[test]
+fn jhx_hdr_brightness_values() {
+    assert_eq!(bounded(None, 80., 500., 0.), 0.);
+    assert_eq!(bounded(Some(f64::NAN), 50., 200., 100.), 100.);
+    assert_eq!(bounded(Some(-40.), 50., 200., 100.), 50.);
+    assert_eq!(bounded(Some(300.), 50., 200., 100.), 200.);
+    assert_eq!(bounded(Some(240.), 80., 500., 0.), 240.);
+}
+
+/// Whether HDR10 is requested by the startup option or environment.
+pub fn hdr_enabled() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| {
+        std::env::var("LARP_HDR").or_else(|_| std::env::var("DARNER_HDR"))
+            .map(|v| asked_on(&v)).unwrap_or_else(|_| MENU_HDR.load(Ordering::Relaxed))
+    })
+}
+
+/// Whether a `LARP_HDR` value asks for HDR10: `1`, the spaces around it
+/// left out (a cmd line's `set LARP_HDR=1 && ...` leaves `1 `, which kept
+/// HDR off with nothing said), as `LARP_HDR_PAPER_WHITE` is read.
+fn asked_on(value: &str) -> bool {
+    value.trim() == "1"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::asked_on;
+
+    #[test]
+    fn hdr_is_asked_for_by_1_with_spaces_around_it() {
+        // `set LARP_HDR=1 && larp.exe ...` in cmd leaves `1 `.
+        for v in ["1", "1 ", " 1", "\t1\r\n"] {
+            assert!(asked_on(v), "{v:?} asks for HDR");
+        }
+        for v in ["", "0", " 0 ", "10", "on"] {
+            assert!(!asked_on(v), "{v:?} does not");
+        }
+    }
+}
+
+/// Whether the swap chain is currently presenting in HDR10 (PQ / BT.2020).
+pub fn hdr_active() -> bool {
+    HDR_ACTIVE.load(Ordering::Relaxed)
+}
+
+/// SDR UI paper white brightness in nits on an HDR10 output (`LARP_HDR_PAPER_WHITE`, 80..=500, default 150).
+pub fn paper_white() -> f32 {
+    let white = f32::from_bits(UI_WHITE.load(Ordering::Relaxed));
+    if white != 0.0 { return white; }
+    static NITS: OnceLock<f32> = OnceLock::new();
+    *NITS.get_or_init(|| {
+        std::env::var("LARP_HDR_PAPER_WHITE")
+            .or_else(|_| std::env::var("DARNER_HDR_PAPER_WHITE"))
+            .ok()
+            .and_then(|s| s.trim().parse::<f32>().ok())
+            .filter(|v| v.is_finite())
+            .unwrap_or(150.0)
+            .clamp(80.0, 500.0)
+    })
+}
+
+use windows::Win32::Graphics::Gdi::{HMONITOR, MonitorFromPoint, MonitorFromWindow, MONITOR_DEFAULTTONEAREST};
+use windows::Win32::Foundation::POINT;
+
+fn output_desc(target: HMONITOR) -> Option<DXGI_OUTPUT_DESC1> {
+    if target.0.is_null() { return None; }
+    // A laptop's presentation monitor can belong to a different adapter.
+    unsafe {
+        let factory: IDXGIFactory1 = CreateDXGIFactory1().ok()?;
+        for i in 0.. {
+            let Ok(adapter) = factory.EnumAdapters1(i) else { break };
+            for j in 0.. {
+                let Ok(output) = adapter.EnumOutputs(j) else { break };
+                let Ok(output6) = output.cast::<IDXGIOutput6>() else { continue };
+                let Ok(d) = output6.GetDesc1() else { continue };
+                if d.AttachedToDesktop.as_bool() && d.Monitor == target { return Some(d); }
+            }
+        }
+    }
+    None
+}
+
+fn primary_monitor() -> HMONITOR {
+    unsafe { MonitorFromPoint(POINT::default(), MONITOR_DEFAULTTONEAREST) }
+}
+
+#[test]
+#[ignore = "requires an interactive desktop"]
+fn jhx_monitor_roundtrip() {
+    let primary = primary_monitor();
+    let d = output_desc(primary).expect("primary monitor");
+    assert_eq!(d.Monitor, primary);
+    assert!(output_desc(HMONITOR::default()).is_none());
+    let factory: IDXGIFactory1 = unsafe { CreateDXGIFactory1().unwrap() };
+    for i in 0.. {
+        let Ok(adapter) = (unsafe { factory.EnumAdapters1(i) }) else { break };
+        for j in 0.. {
+            let Ok(output) = (unsafe { adapter.EnumOutputs(j) }) else { break };
+            let d = unsafe { output.GetDesc().unwrap() };
+            if d.AttachedToDesktop.as_bool() {
+                let found = output_desc(d.Monitor).unwrap();
+                assert_eq!(found.DeviceName, d.DeviceName);
+                println!("DXGI {i}.{j} {} bpc, color space {}", found.BitsPerColor, found.ColorSpace.0);
+            }
+        }
+    }
+}
+
+/// Host display HDR luminance `[min, max, max_full_frame]` in nits when
+/// `LARP_HDR=1` and the Windows display is in HDR mode.
+pub fn display_info() -> Option<[f32; 3]> {
+    if !hdr_enabled() { return None; }
+    // Before the first swap chain the title can already query its startup display.
+    let mut cached = PRESENT_INFO.lock().unwrap_or_else(|e| e.into_inner());
+    *cached.get_or_insert_with(|| display_info_for(primary_monitor()))
+}
+
+// Outer None before the first query. Inner None means the monitor is SDR.
+static PRESENT_INFO: std::sync::Mutex<Option<Option<[f32; 3]>>> = std::sync::Mutex::new(None);
+
+fn display_info_for(monitor: HMONITOR) -> Option<[f32; 3]> {
+        // Only query on setup or title HDR requests, never on a frame.
+        let Some(d) = output_desc(monitor) else {
+            tracing::warn!("HDR: could not query DXGI output; falling back to SDR");
+            return None;
+        };
+        tracing::info!(
+            color_space = d.ColorSpace.0,
+            min_nits = d.MinLuminance,
+            max_nits = d.MaxLuminance,
+            max_full_nits = d.MaxFullFrameLuminance,
+            "HDR display output queried via DXGI"
+        );
+        if d.ColorSpace != DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 {
+            tracing::warn!(
+                color_space = d.ColorSpace.0,
+                "HDR: Windows display is not in HDR mode; falling back to SDR"
+            );
+            return None;
+        }
+        let override_max = std::env::var("LARP_HDR_MAX_NITS")
+            .or_else(|_| std::env::var("DARNER_HDR_MAX_NITS"))
+            .ok()
+            .and_then(|v| v.trim().parse::<f32>().ok())
+            .filter(|n| n.is_finite()).map(|n| n.clamp(200.0, 10_000.0));
+        let min = if d.MinLuminance > 0.0 && d.MinLuminance.is_finite() {
+            d.MinLuminance
+        } else {
+            0.001
+        };
+        let mut max = if d.MaxLuminance > 100.0 && d.MaxLuminance.is_finite() {
+            d.MaxLuminance
+        } else {
+            1000.0
+        };
+        let mut max_full = if d.MaxFullFrameLuminance > 100.0 && d.MaxFullFrameLuminance.is_finite() {
+            d.MaxFullFrameLuminance
+        } else {
+            max
+        };
+        if let Some(m) = override_max {
+            max = m;
+            max_full = max_full.min(m);
+        }
+        Some([min, max, max_full])
+}
+
+/// Configures the swap chain color space for HDR10 when `LARP_HDR=1` is active
+/// and the back buffer is 10-bit (`DXGI_FORMAT_R10G10B10A2_UNORM`).
+pub(crate) fn apply_swap_chain(swap_chain: &IDXGISwapChain3, format: DXGI_FORMAT) {
+    let want_hdr = hdr_enabled() && format == DXGI_FORMAT_R10G10B10A2_UNORM && {
+        let monitor = unsafe { swap_chain.GetHwnd() }.ok().filter(|w| !w.0.is_null())
+            .map(|w| unsafe { MonitorFromWindow(w, MONITOR_DEFAULTTONEAREST) })
+            .unwrap_or_else(primary_monitor);
+        let info = display_info_for(monitor);
+        *PRESENT_INFO.lock().unwrap_or_else(|e| e.into_inner()) = Some(info);
+        info.is_some()
+    };
+    let cs = if want_hdr {
+        DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020
+    } else {
+        DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709
+    };
+    let ok = unsafe { swap_chain.SetColorSpace1(cs) }.is_ok();
+    HDR_ACTIVE.store(want_hdr && ok, Ordering::Relaxed);
+    if want_hdr {
+        if ok {
+            tracing::info!("swap chain: HDR10 (DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020) active");
+        } else {
+            tracing::warn!("swap chain: SetColorSpace1(HDR10) failed; presenting SDR");
+        }
+    }
+}

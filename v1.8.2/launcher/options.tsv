@@ -1,0 +1,88 @@
+scaling_mode	default|1/1|1/2|2/3|3/4|4/5|5/6|7/8|9/10|11/12|14/15|29/30	İşleme ölçeği (oyun)	Render scale (title's)	Oyunun kendi iç işleme ölçeği; DLSS veya FSR açıkken onların boyutu kullanılır.	The title's own render size as a part of the output size; the picture is then upscaled to the output. Lower is faster and softer. While DLSS or FSR upscales, the upscaler mode sets the size instead.
+taa	default|0|1|2	Zamansal AA (TAA)	Temporal anti-aliasing	Oyunun zamansal kenar yumuşatması: 0 kapalı, >0 açık (varsayılan 1).	The title's temporal anti-aliasing: 0 turns it off, above 0 on (1 is the title's default).
+motion_blur	default|off|on	Hareket bulanıklığı	Motion blur	Oyunun hareket bulanıklığı.	The title's motion blur.
+motion_blur_limit	default|4|8|12|16|24|32	Bulanıklık sınırı	Motion blur limit	En uzun bulanıklık sınırı (varsayılan 16).	Longest blur, the limit of the motion blur's length (the title's default is 16).
+motion_blur_scale	default|0.25|0.5|0.75|1|1.5|2	Bulanıklık ölçeği	Motion blur scale	Hareket bulanıklığı gücü, uzunluk çarpanı (varsayılan 1).	Strength of the motion blur, a factor on its length (the title's default is 1).
+gamma	default|0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30	Gama	Gamma	Görüntü gaması, varsayılan 15 değerinde 2,4 (gamma x 0,0533 + 1,6).	The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).
+sync_interval	default|1|2|3|4	VSync aralığı	Sync interval	Kare başına ekran yenileme sayısı; yalnızca FPS sınırı 0 iken çalışır.	Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0.
+desired_fps	default|30|40|60	Hedef kare hızı	Desired frame rate	Sınır dışında oyunun tuttuğu kare hızı; okuyucu bulunamadı.	A frame rate the title keeps beside the cap; no reader of it was found.
+directional_shadow_quality	default|low|medium|high|ultra	Güneş gölge kalitesi	Sun shadow quality	Güneş gölgelerinin kalitesi.	Quality of the sun's shadows.
+global_illumination_quality	default|low|medium|high|ultra	Küresel aydınlatma	Global illumination quality	Küresel aydınlatma kalitesi.	Quality of the global illumination.
+graphics_quality_preset	default|0|1|2|3	Grafik ön ayarı	Graphics quality preset	Oyunun grafik ön ayar numarası; okuyucu bulunamadı.	The title's graphics preset number; no reader of it was found.
+lighting_quality	default|low|medium|high|ultra	Aydınlatma kalitesi	Lighting quality	Aydınlatma kalitesi.	Quality of the lighting.
+local_shadow_quality	default|low|medium|high|ultra	Yerel gölge kalitesi	Local shadow quality	Yerel ışık gölgelerinin kalitesi.	Quality of the shadows of local lights.
+mirror_quality	default|low|medium|high|ultra	Ayna kalitesi	Mirror quality	Ayna yansıma kalitesi.	Quality of mirror reflections.
+particle_quality	default|low|medium|high|ultra	Parçacık kalitesi	Particle quality	Parçacık kalitesi.	Quality of particles.
+reflection_quality	default|low|medium|high|ultra	Yansıma kalitesi	Reflection quality	Yansıma kalitesi.	Quality of reflections.
+subsurface_scatter_quality	default|low|medium|high|ultra	Yüzey altı saçılım	Subsurface scattering	Yüzey altı saçılım kalitesi (cilt vb.).	Quality of subsurface scattering (skin and the like).
+tessellation	default|low|medium|high|ultra	Mozaikleme	Tessellation	Mozaikleme (tessellation) seviyesi.	Tessellation level.
+texture_quality	default|low|medium|high|ultra	Doku kalitesi	Texture quality	Doku kalitesi; okuyucu bulunamadı.	Texture quality; no reader of it was found.
+volumetrics_quality	default|low|medium|high|ultra	Hacimsel efektler	Volumetrics	Sis ve hacimsel ışık	Fog and volumetric lighting
+water_quality	default|low|medium|high|ultra	Su kalitesi	Water quality	Su kalitesi.	Quality of water.
+async_compute_enabled	default|off|on	Eşzamansız hesaplama	Asynchronous compute	Oyunun eşzamansız hesaplama kuyruğunu kullanmasına izin verir.	Lets the title run work on its asynchronous compute queue.
+alpha_transmission	default|low|medium|high|ultra	İnce yüzey ışığı	Light through thin surfaces	İnce yüzeylerden (yaprak, kumaş) geçen ışık kalitesi.	Quality of light through thin surfaces (leaves, cloth).
+bvh_quality	default|low|medium|high|ultra	Işın izleme yapısı	Ray-tracing structure quality	Işın izleme yapılarının kalitesi.	Quality of the ray-tracing structures.
+damage_models_enabled	default|off|on	Hasar modelleri	Damage models	Araç ve nesnelerin hasar modelleri.	Damage models of vehicles and objects.
+decal_quality	default|low|medium|high|ultra	Çıkartma kalitesi	Decal quality	Çıkartma (decal) kalitesi.	Quality of decals.
+decoration_resolution_shift	default|0|1|2|3	Dekor doku ölçeği	Decoration texture shift	Dekorasyon dokularının ikinin kuvveti cinsinden çözünürlük düşüşü.	Resolution of decoration textures, as a power-of-two shift down.
+deepsurface_quality	default|low|medium|high|ultra	Derin yüzey kalitesi	Deep surface quality	Derin yüzeylerin kalitesi (şekil değiştiren kar, çamur, kum).	Quality of deep surfaces (snow, mud, sand that deforms).
+directional_screen_space_shadow_quality	default|0|1|2|3	Güneş ekran gölgeleri	Sun screen-space shadows	Güneşin ekran alanı gölgelerinin kalitesi.	Quality of the sun's screen-space shadows.
+fur_display_quality	default|low|medium|high|ultra	Kürk kalitesi	Fur display quality	Kürk görüntü kalitesi.	Quality of fur.
+grass_lod	default|0.25|0.5|0.75|1|1.5|2|4	Çimen ayrıntı mesafesi	Grass detail distance	Çimen ayrıntısı mesafe ölçeği.	Distance scale of grass detail.
+hair_gpu_memory_budget	default|low|medium|high|ultra	Saç bellek bütçesi	Hair memory budget	Ekran kartında saç için bellek bütçesi.	Memory budget of hair on the card.
+hair_simulation_quality	default|low|medium|high|ultra	Saç simülasyonu	Hair simulation quality	Saç simülasyonu kalitesi.	Quality of the hair simulation.
+lod_scale	default|0.25|0.5|0.75|1|1.5|2|4	Nesne ayrıntı mesafesi	Object detail distance	Nesne ayrıntısı mesafe ölçeği.	Distance scale of object detail.
+tex_lod_scale_global	default|0.25|0.5|0.75|1|1.5|2|4	Doku mesafesi, tümü	Texture distance, all	Tüm dokular için ayrıntı mesafesi ölçeği.	Texture detail distance scale, all textures.
+tex_lod_scale_mat_high	default|0.0625|0.125|0.1875|0.25|0.375|0.5|1	Doku mes., yük. malz.	Texture distance, high mat.	Yüksek ayrıntılı malzemeler için doku mesafesi ölçeği.	Texture detail distance scale, high-detail materials.
+tex_lod_scale_mat_med	default|0.125|0.25|0.375|0.5|0.75|1|2	Doku mes., ort. malz.	Texture distance, medium mat.	Orta ayrıntılı malzemeler için doku mesafesi ölçeği.	Texture detail distance scale, medium-detail materials.
+tex_lod_scale_mat_low	default|0.25|0.5|0.75|1|1.5|2|4	Doku mes., düş. malz.	Texture distance, low mat.	Düşük ayrıntılı malzemeler için doku mesafesi ölçeği.	Texture detail distance scale, low-detail materials.
+tex_lod_scale_buildings	default|0.25|0.5|0.75|1|1.5|2|4	Doku mesafesi, bina	Texture distance, buildings	Binalar için doku ayrıntı mesafesi ölçeği.	Texture detail distance scale, buildings.
+tex_lod_scale_objects	default|0.25|0.5|0.75|1|1.5|2|4	Doku mesafesi, nesne	Texture distance, objects	Nesneler için doku ayrıntı mesafesi ölçeği.	Texture detail distance scale, objects.
+tex_lod_scale_hd	default|0.25|0.5|0.75|1|1.5|2|4	Doku mesafesi, HD	Texture distance, HD models	HD modeller için doku ayrıntı mesafesi ölçeği.	Texture detail distance scale, high-detail models.
+tex_lod_scale_orphan_hd	default|0.25|0.5|0.75|1|1.5|2|4	Doku mes., tekil HD	Texture distance, lone HD	Üst nesnesi olmayan HD modeller için doku mesafesi ölçeği.	Texture detail distance scale, high-detail models without a parent.
+tex_lod_scale_lod	default|0.5|1|1.5|2|3|4|8	Doku mesafesi, uzak	Texture distance, distant	Uzak modeller için doku ayrıntı mesafesi ölçeği.	Texture detail distance scale, distant models.
+tex_lod_scale_slod1	default|1|2|3|4|6|8|16	Doku mes., uzak 1	Texture distance, far 1	Çok uzak modeller için doku mesafesi ölçeği, seviye 1.	Texture detail distance scale, far models, level 1.
+tex_lod_scale_slod2	default|2|4|6|8|12|16|32	Doku mes., uzak 2	Texture distance, far 2	Çok uzak modeller için doku mesafesi ölçeği, seviye 2.	Texture detail distance scale, far models, level 2.
+tex_lod_scale_slod3	default|4|8|12|16|24|32|64	Doku mes., uzak 3	Texture distance, far 3	Çok uzak modeller için doku mesafesi ölçeği, seviye 3.	Texture detail distance scale, far models, level 3.
+tex_lod_scale_slod4	default|8|16|24|32|48|64|128	Doku mes., uzak 4	Texture distance, far 4	Çok uzak modeller için doku mesafesi ölçeği, seviye 4.	Texture detail distance scale, far models, level 4.
+small_cull_threshold	default|0|0.5|1|2|4	Küçük nesne eleme	Small object cull size	Altında kalan küçük nesnelerin çizilmeyeceği boyut.	Size under which small objects are not drawn.
+max_tex_upgrades_per_frame	default|1|2|5|10|20|40	Kare başı doku yüks.	Texture upgrades a frame	Akış yöneticisinin kare başına yapabileceği en fazla doku yükseltmesi.	Texture detail upgrades the streamer makes a frame at most.
+texture_streaming_quality	default|low|medium|high|ultra	Doku akış kalitesi	Texture streaming quality	Doku akışı kalitesi.	Quality of texture streaming.
+lens_flares_screen_res_div_exponent	default|0|1|2|3|4	Mercek parlaması çöz.	Lens flare resolution shift	Mercek parlaması çözünürlüğü, ekranın ikinin kuvvetine bölümü.	Resolution of lens flares, as a power-of-two division of the screen.
+ped_max_texture_quality	default|low|medium|high|ultra	Karakter doku sınırı	People texture limit	Karakterlerin en yüksek doku kalitesi.	Highest texture quality of people.
+ped_prop_max_texture_quality	default|low|medium|high|ultra	Aksesuar doku sınırı	People props texture limit	Karakter aksesuarlarının en yüksek doku kalitesi.	Highest texture quality of people's props.
+pom_quality	default|low|medium|high|ultra	POM kalitesi	Parallax occlusion quality	Paralaks oklüzyon haritalama (POM) kalitesi.	Quality of parallax occlusion mapping.
+rt_directional_shadows	default|low|medium|high|ultra	RT güneş gölgeleri	Ray-traced sun shadows	Işın izlemeli güneş gölgeleri.	Ray-traced shadows of the sun.
+rt_local_shadows	default|low|medium|high|ultra	RT yerel gölgeler	Ray-traced local shadows	Yerel ışıkların ışın izlemeli gölgeleri.	Ray-traced shadows of local lights.
+rt_lod_light_shadows	default|off|on	RT uzak ışıklar	Ray-traced distant lights	Uzak ışıkların ışın izlemeli gölgeleri.	Ray-traced shadows of distant lights.
+rt_dynamic_shadows	default|off|on	RT dinamik gölgeler	Ray-traced moving shadows	Hareketli nesnelerin ışın izlemeli gölgeleri.	Ray-traced shadows of moving objects.
+shadow_alpha_shadow_quality	default|low|medium|high|ultra	Saydam gölge kalitesi	See-through shadow quality	Yarı saydam yüzeylerin gölge kalitesi.	Quality of shadows of see-through surfaces.
+shadow_alpha_tinted_shadows	default|off|on	Renkli alfa gölgeler	Tinted see-through shadows	Yarı saydam yüzeylerin renkli gölgeleri.	Tinted shadows of see-through surfaces.
+shadow_grass_shadows	default|low|medium|high|ultra	Çimen gölgeleri	Grass shadows	Çimen gölgelerinin kalitesi.	Quality of grass shadows.
+shadow_long_shadows	default|off|on	Uzun gölgeler	Long shadows	Uzun gölgeler.	Long shadows.
+shadow_particle_shadows	default|off|on	Parçacık gölgeleri	Particle shadows	Parçacık gölgeleri.	Shadows of particles.
+shadow_soft_shadows	default|low|medium|high|ultra	Yumuşak gölgeler	Soft shadows	Yumuşak gölgeler.	Soft shadows.
+sharpen_intensity	default|0|0.25|0.5|0.75|1|1.25|1.5|2	Keskinleştirme (gel.)	Sharpening strength (adv.)	Gelişmiş kısımdaki ikinci keskinleştirme gücü; okuyucu bulunamadı.	A second sharpening strength, of the advanced part; no reader of it was found.
+ssro_sample_count	default|1|2|4|8	SSRO örnekleri	Screen-space samples	Ekran alanı yansıma ve oklüzyon örnek sayısı.	Samples of the screen-space reflection and occlusion.
+transfer_queues_enabled	default|off|on	Aktarım kuyrukları	Transfer queues	Oyunun aktarım kuyruklarını kullanmasına izin verir.	Lets the title use its transfer queues.
+tree_quality	default|low|medium|high|ultra	Ağaç kalitesi	Tree quality	Ağaç kalitesi.	Quality of trees.
+tree_tessellation_enabled	default|off|on	Ağaç mozaiklemesi	Tree tessellation	Ağaç mozaiklemesi.	Tessellation of trees.
+imposter_quality	default|low|medium|high|ultra	Imposter kalitesi	Imposter quality	Uzak nesneler için düz yedek modellerin (imposter) kalitesi.	Quality of imposters (flat stand-ins for distant objects).
+vehicle_lod_bias	default|-1|-0.5|0|0.5|1	Araç LOD sapması	Vehicle detail bias	Araç ayrıntı sapması.	Detail bias of vehicles.
+vehicle_max_texture_quality	default|low|medium|high|ultra	Araç doku sınırı	Vehicle texture limit	Araçların en yüksek doku kalitesi.	Highest texture quality of vehicles.
+vehicle_hd_count	default|0|1|2|3|4|6|8	HD araç sayısı	High-detail vehicles	Aynı anda yüksek ayrıntılı araç sayısı.	Vehicles in high detail at once.
+volumetrics_lighting_quality	default|low|medium|high|ultra	Hacimsel aydınlatma	Volumetric lighting quality	Hacimsel efektlerin aydınlatma kalitesi.	Quality of the lighting of volumetric effects.
+volumetrics_raymarch_resolution_unclamped	default|off|on	Hacimsel tam çöz.	Volumetric full resolution	Sınırsız çözünürlükte hacimsel ışın yürütme.	Ray marching of volumetric effects at an unclamped resolution.
+water_lighting_quality	default|low|medium|high|ultra	Su aydınlatması	Water lighting quality	Su aydınlatma kalitesi.	Quality of the lighting of water.
+water_reflection_res_x	default|256|512|1024|2048	Su yansıma genişliği	Water reflection width	Su yansıması genişliği.	Width of the water reflection.
+water_reflection_res_y	default|128|256|512|1024	Su yansıma yüksekliği	Water reflection height	Su yansıması yüksekliği.	Height of the water reflection.
+water_reflection_ssr	default|off|on	Su SSR	Water screen-space reflection	Su üzerinde ekran alanı yansımaları.	Screen-space reflections on water.
+water_simulation_quality	default|low|medium|high|ultra	Su simülasyonu	Water simulation quality	Su simülasyonu kalitesi.	Quality of the water simulation.
+water_surface_wave_sim_quality	default|low|medium|high|ultra	Dalga simülasyonu	Water wave simulation	Su yüzeyi dalga simülasyonu kalitesi.	Quality of the water surface wave simulation.
+water_tessellation_quality	default|low|medium|high|ultra	Su mozaiklemesi	Water tessellation	Su mozaiklemesi.	Tessellation of water.
+weapon_max_texture_quality	default|low|medium|high|ultra	Silah doku sınırı	Weapon texture limit	Silahların en yüksek doku kalitesi.	Highest texture quality of weapons.
+world_height_shadow_quality	default|0|1|2|3	Yükseklik gölgeleri	Height-map shadow quality	Dünya yükseklik haritası gölge kalitesi.	Quality of the world height-map shadows.
+map_msaa	default|off|on	Harita MSAA	Map multisampling	Harita çoklu örneklemesi.	Multisampling of the map.
+vrs_enabled	default|off|on	Variable-Rate Shading	Variable-rate shading	Değişken Oranlı Gölgelendirme (VRS).	Variable-rate shading.
+timecycle_quality	default|low|medium|high|ultra	Günün saati kalitesi	Time-of-day quality	Günün saati efektlerinin kalitesi.	Quality of the time-of-day effects.
+manual_mip_bias	default|-2|-1|-0.5|0|0.5|1	Doku mip sapması	Texture level bias	Elle eklenen doku seviye sapması (0 altı daha keskin, üstü daha bulanık).	Texture level bias added by hand (below 0 sharper, above 0 blurrier).

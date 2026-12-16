@@ -1,0 +1,66 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Automation;
+partial class JHX {
+ string ProfileSummary(int index){
+  // Preview the actual saved values. Keep pending edits intact, even on a read failure.
+  var original=v;int active=slot;bool changed=dirty;
+  try{
+   if(index!=slot){slot=index;LoadProfile();}
+   string mode=v["UPSCALER"]=="off"?T("Kapalı","Off"):v["UPSCALER"].ToUpperInvariant()+" "+CultureTitle(v["UPSCALER_SCALE"]);
+   var limit=v["FRAME_RATE"];
+   return (v["console"]=="series-x"?"Series X":"Series S")+"   ·   "+v["RESOLUTION"].Replace("x","×")+"   ·   "+(limit=="0"?T("Sınırsız","Uncapped"):limit+" FPS")+"\n"+
+    mode+"   ·   FG "+(v["frame_generation"]=="off"?T("kapalı","off"):v["frame_generation"].Replace("x","×"));
+  }finally{v=original;slot=active;dirty=changed;}
+ }
+ static string CultureTitle(string text)=>System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text);
+ Window ProfileDialog(){
+  var dlg=new Window{Title=T("Profil seç","Choose a profile"),Owner=this,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
+   Width=Math.Min(740,SystemParameters.WorkArea.Width-12),Height=Math.Min(605,SystemParameters.WorkArea.Height-12),
+   WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,Background=C(bg),FontFamily=FontFamily,Resources=Resources};
+  var wrap=new DockPanel{Margin=new Thickness(22,18,22,20)};
+  var shell=Box(wrap,bg,0,0);shell.BorderThickness=new Thickness(1);shell.BorderBrush=C("#484552");dlg.Content=shell;
+  var cancel=Btn(T("Vazgeç","Cancel"),()=>dlg.Close());cancel.IsCancel=true;
+  var heading=Row(Txt(dlg.Title,24,ink,true),cancel);
+  heading.MouseLeftButtonDown+=(s,e)=>{if(e.ButtonState==MouseButtonState.Pressed)dlg.DragMove();};
+  DockPanel.SetDock(heading,Dock.Top);wrap.Children.Add(heading);
+  var chip=Box(Txt(Hardware,12,violet,true),"#292338",7,7);
+  chip.HorizontalAlignment=HorizontalAlignment.Left;chip.Margin=M(0,9,0,12);
+  DockPanel.SetDock(chip,Dock.Top);wrap.Children.Add(chip);
+  var cards=new UniformGrid{Columns=dlg.Width>=660?2:1,Margin=M(-4,0,0,0)};
+  var labels=Slots;
+  for(int i=0;i<labels.Length;i++){
+   int index=i;bool current=i==slot;
+   string accent=current?"#FF8DBB":sub;
+   var headingRow=Row(Txt(labels[i],16,ink,true),Txt(current?"✓":(i+1).ToString("00"),14,accent,true));
+   var detail=Txt(ProfileSummary(i),13,current?"#F3D7E6":"#C2C4D8");
+   detail.LineHeight=20;detail.Margin=M(0,6,0,0);
+   var key=Btn("",()=>{dlg.Tag=index;dlg.DialogResult=true;},current?"#392236":"#202230");
+   var border=Box(Stack(headingRow,detail),current?"#392236":"#202230",13,10);
+   border.BorderThickness=new Thickness(1.5);border.BorderBrush=C(current?"#FF73AC":"#37394C");
+   key.Content=border;key.Margin=new Thickness(4);key.Padding=new Thickness(0);key.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+   key.GotKeyboardFocus+=(s,e)=>border.BorderBrush=C(ink);
+   key.LostKeyboardFocus+=(s,e)=>border.BorderBrush=C(current?"#FF73AC":"#37394C");
+   AutomationProperties.SetName(key,labels[i]+" "+detail.Text);
+   if(current)dlg.ContentRendered+=(s,e)=>key.Focus();
+   cards.Children.Add(key);
+  }
+  wrap.Children.Add(new ScrollViewer{Content=cards,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
+  return dlg;
+ }
+ void ChooseProfile(){
+  if(busy)return;
+  var dlg=ProfileDialog();
+  if(dlg.ShowDialog()!=true||busy)return;
+  int index=(int)dlg.Tag;
+  if(index==slot||!Confirm())return;
+  var previous=v;int old=slot;bool changed=dirty;
+  try{slot=index;LoadProfile();Meta();}
+  catch{slot=old;v=previous;dirty=changed;throw;}
+  Draw();
+ }
+}
