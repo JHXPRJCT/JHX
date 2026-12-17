@@ -20,7 +20,7 @@ using IO=System.IO.Path;
 using Microsoft.Win32;
 [assembly:AssemblyTitle("JHXlauncher")]
 [assembly:AssemblyProduct("JHX")]
-[assembly:AssemblyVersion("1.3.5.0")]
+[assembly:AssemblyVersion("1.3.6.0")]
 partial class JHX:Window {
  const string ink="#F6F6FF",sub="#B0B1C6",violet="#CCAAFF",mint="#72EDC7",card="#1C1D29",bg="#12131D";
  StackPanel body;TextBlock status;Button play;
@@ -141,7 +141,7 @@ partial class JHX:Window {
    case "series-s":return "Series S";case "series-x":return "Series X";case "ps4":return "DualShock 4";case "ps5":return "DualSense";case "playstation":return "PlayStation";case "keys":return T("Klavye + fare","Keyboard + mouse");case "xbox":return "Xbox";
    case "low":return T("Düşük","Low");case "medium":return T("Orta","Medium");case "high":return T("Yüksek","High");case "quality":return T("Kalite","Quality");case "balanced":return T("Dengeli","Balanced");case "ultra performance":return T("Ultra Performans","Ultra Performance");case "ultra quality":return T("Ultra Kalite","Ultra Quality");case "performance":return T("Performans","Performance");
    case "borderless":return T("Kenarlıksız","Borderless");case "windowed":return T("Pencere","Windowed");case "unlimited":return T("Sınırsız","Unlimited");
-   case "native":return "Native  ·  1:1";case "dlss":case "fsr":return s.ToUpperInvariant();
+   case "native":return "Native  ·  1:1";case "xess":return "Intel XeSS";case "dlss":case "fsr":return s.ToUpperInvariant();
    default:return s.Length==0?s:char.ToUpperInvariant(s[0])+s.Substring(1);
   }
  }
@@ -155,7 +155,6 @@ partial class JHX:Window {
  UniformGrid quick;
  const string res="1280x720|1664x936|1920x1080|2560x1440|3440x1440|3840x2160|5120x1440",fps="30|40|60|120|240|unlimited",quality="default|low|medium|high|ultra";
  static readonly Lazy<BitmapImage> Brand=EmbeddedImage("brand.png");
- static readonly Lazy<BitmapImage> Cover=EmbeddedImage("cover.jpg");
  static Lazy<BitmapImage> EmbeddedImage(string name)=>new Lazy<BitmapImage>(()=>{
   using(var stream=typeof(JHX).Assembly.GetManifestResourceStream(name)){
    var image=new BitmapImage();image.BeginInit();image.CacheOption=BitmapCacheOption.OnLoad;
@@ -173,7 +172,7 @@ partial class JHX:Window {
   var quickSize=Field("RESOLUTION",T("Çıktı çözünürlüğü","Output resolution"),res,null,true);
   Field("FRAME_RATE",T("FPS sınırı","FPS cap"),fps,null,true);
   Add(Box(quick,card,12));
-  Quick1080();
+  StreamBudget();
   quickSize.SelectionChanged+=(s,e)=>{if(page==0)Draw();};
   if(!detailedHome){
    HomeLinks();
@@ -185,7 +184,6 @@ partial class JHX:Window {
    var suggestion=Txt(T("Windows diline uygun yama","Matches your Windows language")+"   ·   "+PackName(Recommended),14,mint,true);
    Add(Box(Row(suggestion,Btn(T("Dil Merkezi","Language Center")+"  →",()=>{page=14;Draw();})),card,12));
   }
-  Add(Line(Btn(T("Telefon fotoğraflarını al","Export phone photos"),ViewPhonePhotos),Txt(T("F12 ile ayrı kare PNG kaydı  ·  SDR","F12 saves a separate square PNG  ·  SDR"),13,sub)));
   if(MeshRisk)Note(T("Bu kartta mesh shader desteği eksik olabilir. Geometri kaybı veya siyah ekran görülebilir.","This card may lack mesh shaders. Geometry may be missing or the screen may go black."));
   if(slot==7)Note(T("Dizüstü için 936p, 1:1 ve dinamik VRAM. 60 FPS üst sınırdır. Kare üretimi kapalıdır.","Laptop defaults to 936p, native scaling and dynamic VRAM. 60 FPS is a cap. Frame generation starts off."));
   else if(ClearProfile)Note(T("4 GB profili karakter, aksesuar, saç ve efekt yükünü azaltır. Harita dokularını korumak için 1:1 ölçek önerilir.","The 4 GB preset reduces character, accessory, hair and effects detail. Keep 1:1 scaling for world clarity."));

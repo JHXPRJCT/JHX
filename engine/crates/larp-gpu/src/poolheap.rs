@@ -437,12 +437,26 @@ fn lay_out(members: &BTreeMap<usize, Member>, range: (usize, usize), placement: 
         .iter()
         .map(|o| (o.size, o.alignment, o.heap, o.address))
         .collect();
-    let (offsets, placed, baseline_held) = pack_alias_heaps(&items, &shares, max_overlap.as_deref(), heaps_n);
+    let (mut offsets, placed, baseline_held) = pack_alias_heaps(&items, &shares, max_overlap.as_deref(), heaps_n);
     let flags: [D3D12_HEAP_FLAGS; 3] = if one_heap {
         [D3D12_HEAP_FLAG_NONE; 3]
     } else {
         [D3D12_HEAP_FLAG_ALLOW_ONLY_RT_DS_TEXTURES, D3D12_HEAP_FLAG_ALLOW_ONLY_NON_RT_DS_TEXTURES, D3D12_HEAP_FLAG_ALLOW_ONLY_BUFFERS]
     };
+    if let Some(limits) = max_overlap.as_deref() {
+        let kind: Vec<_> = ones.iter().map(|one| hdr_kind(&one.desc)).collect();
+        // Consume only space inside the already selected heaps. The original
+        // placement continues to define their sizes and alignment below.
+        let capacity: Vec<_> = placed.iter().map(|heap| {
+            let end = heap.iter().map(|p| p.1).max().unwrap_or(0);
+            let align = heap.iter().map(|p| items[p.2].1).max().unwrap_or(PAGE as u64);
+            end.next_multiple_of(align)
+        }).collect();
+        let (before, moved, remaining) = hdr_slots(&items, &mut offsets, &kind, limits, &capacity, |i, j| {
+            ones[i].bytes == ones[j].bytes && ones[i].spans == ones[j].spans
+        });
+        tracing::info!(before, moved, remaining, "JHX mixed HDR aliases");
+    }
     let mut heaps: Vec<ID3D12Heap> = Vec::new();
     let mut held = 0u64;
     for (n, there) in placed.iter().enumerate() {
@@ -864,4 +878,97 @@ fn incompatible_float_alias(
         return false;
     }
     is_shoreline_float_pair(a, b)
+}
+
+// Resolve the remaining mixed-format conflicts after packing. Keep the existing
+// heap sizes, allocation class, alignments and each pair's guest overlap cap.
+// Only called at layout creation. No new render passes or per-frame scans.
+fn hdr_kind(d: &D3D12_RESOURCE_DESC) -> u8 {
+    use windows::Win32::Graphics::Direct3D12::{
+        D3D12_RESOURCE_DIMENSION_TEXTURE2D, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
+    };
+    use windows::Win32::Graphics::Dxgi::Common::{
+        DXGI_FORMAT_R11G11B10_FLOAT, DXGI_FORMAT_R16G16B16A16_FLOAT, DXGI_FORMAT_R32G32B32A32_FLOAT,
+    };
+    if d.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D
+        || !(d.Flags.contains(D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS)
+            || d.Flags.contains(D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET))
+    {
+        return 0;
+    }
+    match d.Format {
+        DXGI_FORMAT_R11G11B10_FLOAT => 1,
+        DXGI_FORMAT_R16G16B16A16_FLOAT => 2,
+        DXGI_FORMAT_R32G32B32A32_FLOAT => 3,
+        _ => 0,
+    }
+}
+
+// For a resource of width w, a neighbour [lo, hi) and an allowed overlap k,
+// the forbidden integer starts are [lo + 1 - (w - k), hi - k). Skip the
+// union of those intervals to find a legal slot without another global pack.
+fn hdr_slots(
+    items: &[(u64, u64, usize, usize)],
+    offsets: &mut [u64],
+    kind: &[u8],
+    limits: &[Vec<u64>],
+    capacity: &[u64],
+    identical_pages: impl Fn(usize, usize) -> bool,
+) -> (usize, usize, usize) {
+    let mixed = |i: usize, j: usize| kind[i] != 0 && kind[j] != 0 && kind[i] != kind[j];
+    let conflict = |i: usize, j: usize, at: &[u64]| {
+        let (w, _, h, _) = items[i];
+        let (v, _, g, _) = items[j];
+        h == g && mixed(i, j) && at[i] < at[j] + v && at[j] < at[i] + w
+            && !(at[i] == at[j] && w == v && limits[i][j] == w && identical_pages(i, j))
+    };
+    let mut ids: Vec<_> = (0..items.len()).filter(|&i| kind[i] != 0).collect();
+    ids.sort_unstable_by_key(|&i| (items[i].0, i));
+    let count = |at: &[u64]| ids.iter().enumerate().map(|(pos, &i)| {
+        ids[pos + 1..].iter().filter(|&&j| conflict(i, j, at)).count()
+    }).sum::<usize>();
+    let before = count(offsets);
+    if before == 0 { return (0, 0, 0); }
+    let mut blocked = Vec::with_capacity(items.len());
+    let mut moved = 0;
+    for &i in &ids {
+        if !ids.iter().any(|&j| conflict(i, j, offsets)) { continue; }
+        let (width, align, heap, _) = items[i];
+        blocked.clear();
+        for (j, &(size, _, bucket, _)) in items.iter().enumerate() {
+            if i == j || heap != bucket { continue; }
+            let k = if mixed(i, j) { 0 } else { limits[i][j] };
+            if k >= size.min(width) { continue; }
+            blocked.push((offsets[j].saturating_sub(width - k - 1), offsets[j] + size - k));
+        }
+        blocked.sort_unstable();
+        let mut start = 0;
+        for &(lo, end) in &blocked {
+            if start < lo { break; }
+            if start < end { start = end.next_multiple_of(align); }
+        }
+        if start <= capacity[heap].saturating_sub(width) && width <= capacity[heap] {
+            offsets[i] = start;
+            moved += 1;
+        }
+    }
+    (before, moved, count(offsets))
+}
+
+#[test]
+fn jhx_hdr_slots_keep_full_aliases_and_obey_heap_limits() {
+    let entries = [(16, 8, 0, 0), (8, 8, 0, 1), (12, 4, 0, 2), (8, 8, 1, 3)];
+    let limits = vec![vec![0, 8, 0, 0], vec![8, 0, 4, 0], vec![0, 4, 0, 0], vec![0; 4]];
+    let mut at = [0, 8, 20, 0];
+    let tags = [1, 2, 0, 3];
+    assert_eq!(hdr_slots(&entries, &mut at, &tags, &limits, &[32, 8], |_, _| false), (1, 1, 0));
+    assert_eq!(at, [0, 16, 20, 0]);
+    let mut tight = [0, 8, 16, 0];
+    assert_eq!(hdr_slots(&entries, &mut tight, &tags, &limits, &[28, 8], |_, _| false), (1, 0, 1));
+    assert_eq!(tight, [0, 8, 16, 0]);
+    let same = [(8, 8, 0, 0), (8, 8, 0, 1)];
+    let mut at = [0, 0];
+    let limits = vec![vec![0, 8], vec![8, 0]];
+    assert_eq!(hdr_slots(&same, &mut at, &[3, 2], &limits, &[16], |_, _| true), (0, 0, 0));
+    assert_eq!(hdr_slots(&same, &mut at, &[3, 2], &limits, &[16], |_, _| false), (1, 1, 0));
 }

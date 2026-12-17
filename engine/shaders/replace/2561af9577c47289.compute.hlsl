@@ -101,6 +101,17 @@
 
 #include "view_heap_layout.hlsli"
 
+// The atlas uses lanes 0,1,2 within each quad for both UV derivatives.
+// A lane outside this branch, or carrying a placeholder UV, is not a
+// derivative source. Use the existing explicit sprite mip in that case.
+// WaveSize(32) below means the ballot fits in x. Lane 3 is never read.
+bool jhx_gradient_pair(bool live)
+{
+    uint valid = WaveActiveBallot(live).x;
+    uint need = 7u << (WaveGetLaneIndex() & ~3u);
+    return live && (valid & need) == need;
+}
+
 static uint _151;
 
 ByteAddressBuffer table_lists : register(t252, space1);
@@ -2668,7 +2679,7 @@ void comp_main()
                             precise float _3894 = _3719 * _3893;
                             bool _3895 = _3719 == 0.0f;
                             uint _3900 = _3664 ? asuint((_3895 || (_3893 == 0.0f)) ? 0.0f : _3894) : _3849;
-                            bool _3901 = _192 ? false : _3664;
+                            bool _3901 = jhx_gradient_pair(!_192 && _3664);
                             uint _3903 = WaveGetLaneIndex() & 4294967292u;
                             uint _3905 = QuadReadLaneAt(_3892, 0u);
                             uint _3907 = QuadReadLaneAt(_3892, 1u);
@@ -2809,7 +2820,7 @@ void comp_main()
                             precise float _4234 = _3697 * _4233;
                             bool _4235 = _3697 == 0.0f;
                             uint _4240 = _3664 ? asuint((_4235 || (_4233 == 0.0f)) ? 0.0f : _4234) : _4189;
-                            bool _4241 = _192 ? false : _3664;
+                            bool _4241 = jhx_gradient_pair(!_192 && _3664);
                             uint _4307;
                             uint _4308;
                             uint _4309;
@@ -2953,7 +2964,8 @@ void comp_main()
                                 uint _4699;
                                 uint _4700;
                                 uint _4701;
-                                if (_4241)
+                                bool jhxLayerGrad = jhx_gradient_pair(!_192 && _3664);
+                                if (jhxLayerGrad)
                                 {
                                     uint _4669 = WaveGetLaneIndex() & 4294967292u;
                                     float _4678 = asfloat(QuadReadLaneAt(_4630, 0u));
@@ -2995,7 +3007,7 @@ void comp_main()
                                 uint _4841;
                                 uint _4842;
                                 uint _4843;
-                                if (_4241)
+                                if (jhxLayerGrad)
                                 {
                                     uint _4811 = WaveGetLaneIndex() & 4294967292u;
                                     float _4820 = asfloat(QuadReadLaneAt(_4773, 0u));
@@ -3626,7 +3638,8 @@ void comp_main()
                                     uint _6711 = asuint(_6710);
                                     uint _6761;
                                     uint _6762;
-                                    if (_192)
+                                    bool jhxDetailGrad = jhx_gradient_pair(!_192);
+                                    if (!jhxDetailGrad)
                                     {
                                         float4 _6755 = heap_Texture2D_float4(min(min((_6653 >> 5u), TITLE_LIMIT), NULL_SLOT)).SampleLevel(_57, float2(_6704, _6710), asfloat(_3795));
                                         _6761 = asuint(_6755.x);
@@ -3662,7 +3675,7 @@ void comp_main()
                                     uint _6816 = asuint(_6815);
                                     uint _6866;
                                     uint _6867;
-                                    if (_192)
+                                    if (!jhxDetailGrad)
                                     {
                                         float4 _6860 = heap_Texture2D_float4(min(min((_6653 >> 5u), TITLE_LIMIT), NULL_SLOT)).SampleLevel(_57, float2(_6810, _6815), asfloat(_3795));
                                         _6866 = asuint(_6860.x);

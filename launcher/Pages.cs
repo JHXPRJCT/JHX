@@ -34,13 +34,16 @@ partial class JHX {
   var resCb=Field("RESOLUTION",T("Çıktı çözünürlüğü","Output resolution"),res);
   Field("DISPLAY_MODE",T("Ekran modu","Display mode"),"borderless|windowed");
   Field("FRAME_RATE",T("FPS sınırı","Frame limit"),fps);
-  var up=Field("UPSCALER",T("Ölçekleme","Upscaler"),"off|dlss|fsr");
+  var up=Field("UPSCALER",T("Ölçekleme","Upscaler"),"off|dlss|fsr|xess");
+  var xeReady=new Lazy<bool>(()=>XeFolder()!=null);
   var hint=Txt("",13,mint,true);
   Slider scale=null,sharpness=null;
   ComboBox history=null;
+  Action sync1080=null;
   Action update=()=>{
+    sync1080?.Invoke();
     bool active=v["UPSCALER"]!="off";scale.IsEnabled=active;
-    if(sharpness!=null)sharpness.IsEnabled=active;
+    if(sharpness!=null)sharpness.IsEnabled=active&&v["UPSCALER"]!="xess";
     if(history!=null)history.IsEnabled=v["UPSCALER"]=="dlss";
     var dim=v["RESOLUTION"].Split('x');
     int i=Array.IndexOf(scales.Split('|'),v["UPSCALER_SCALE"]);
@@ -48,9 +51,10 @@ partial class JHX {
     double ratio=new[]{1.0/3,.5,.58,2.0/3,.77,1}[i];
     Func<string,string> pixels=x=>(16*Math.Min(int.Parse(x)/16,Math.Floor(int.Parse(x)*ratio/16+.5))).ToString();
     hint.Text=active?T("Tahmini iç çözünürlük   ","Estimated render size   ")+pixels(dim[0])+" × "+pixels(dim[1])+"    →    "+v["RESOLUTION"]:T("Ölçekleme kapalı. İç çözünürlüğü Grafik bölümünden seç.","Upscaler off. Set the game render scale in Graphics.");
+    if(v["UPSCALER"]=="xess")hint.Text+="\n"+(xeReady.Value?T("Intel XeSS bulundu · Keskinliği oyun yönetir.","Intel XeSS found · Game-managed sharpening."):T("XeSS eksik · bin/xess/libxess.dll","XeSS missing · bin/xess/libxess.dll"));
   };
   scale=Slide("UPSCALER_SCALE",T("Görüntü kalitesi","Image quality"),scales,ScaleText,update);
-  Add(hint);update();resCb.SelectionChanged+=(s,e)=>update();up.SelectionChanged+=(s,e)=>update();
+  Add(hint);sync1080=Quick1080();resCb.SelectionChanged+=(s,e)=>update();up.SelectionChanged+=(s,e)=>update();
   sharpness=Slide("SHARPENING",T("Keskinlik","Sharpening"),"off|0.1|0.2|0.3|0.4|0.5|0.6|0.7|0.8|0.9|1",T("Kapalı|0,1|0,2|0,3|0,4|0,5|0,6|0,7|0,8|0,9|1","Off|0.1|0.2|0.3|0.4|0.5|0.6|0.7|0.8|0.9|1"));
   history=Field("JHX_HISTORY_GAP",T("DLSS · Duraklama sonrası iz","DLSS · Trails after a pause"),flags,T("Otomatik|Geçmişi sıfırla|Kapalı","Auto|Reset history|Off"));
   history.ToolTip=T("250 ms ve üzerindeki karelerden sonra eski görüntünün taşınmasını azaltır.","Resets temporal history after frames of 250 ms or longer.");
@@ -58,7 +62,7 @@ partial class JHX {
   Field("REFLEX","NVIDIA Reflex","off|on|boost");
   Field("TEXTURE_DETAIL",T("Doku ayrıntısı","Texture detail"),"default|full|1 level down|2 levels down",T("Varsayılan|Tam|1 seviye düşük|2 seviye düşük","Default|Full|1 level down|2 levels down"));
   Slide("EXPOSURE",T("Pozlama","Exposure"),"default|-2.0|-1.5|-1.0|-0.75|-0.5|-0.25|0.0|+0.25|+0.5|+0.75|+1.0|+1.5|+2.0");
-  Note(T("DLSS ve FSR iç boyutları 16 piksele hizalar. Tam 1080p için ölçeklemeyi kapatıp oyun işleme ölçeğini 1/1 seç.","DLSS and FSR align render dimensions to 16 pixels. For full 1080p, disable upscaling and set the game render scale to 1/1."));
+  Note(T("DLSS, FSR ve XeSS iç boyutları 16 piksele hizalar. Tam 1080p için ölçeklemeyi kapatıp oyun işleme ölçeğini 1/1 seç.","DLSS, FSR and XeSS align render dimensions to 16 pixels. For full 1080p, disable upscaling and set the game render scale to 1/1."));
  }
  int category;
  int Category(string k){
@@ -109,7 +113,7 @@ partial class JHX {
  void Advanced(){
   Toggle("SKIP_INTRO",T("Açılış videosunu atla","Skip intro movie"));
   Section(T("BELLEK VE SES","MEMORY AND AUDIO"));
-  Slide("budget",T("Doku akış bütçesi (MB)","Streaming budget (MB)"),"default|2000|2500|3000|3500|4000|5000|6000|7000|8000");
+  StreamBudget();
   Note(T("Konsolun üst sınırı geçerlidir. Düşük bütçe, dokuların geç netleşmesine yol açabilir.","The console limit still applies. A small budget may delay sharp textures."));
   Toggle("AUDIO_LOCK",T("Ses belleğini RAM’de tut","Keep audio memory resident"));
   Field("AUDIO_PRIO",T("Mikser önceliği","Mixer priority"),"0|1|2",T("Normal|Normal üstü|Yüksek","Normal|Above normal|High"));

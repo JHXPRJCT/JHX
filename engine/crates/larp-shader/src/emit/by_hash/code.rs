@@ -43,7 +43,40 @@ const POPS_NOTHING_TO_WAIT_FOR: &[u32] = &[
     0xBF8E_FFFF, // +0x84 s_sleep 0xffff
     0x8100_0481, // +0x88 s_add_i32 s0, 1, s4 (src_pops_exiting_wave_id for the 1)
 ];
+// Water temporal resolve, as identified by its complete code fingerprint.
+// The two grids use either 1 or 4 workgroups per tile. The input already
+// computes that count in s16. Derive the group shift and subpixel stride
+// from it instead of redoing a floating-point division in each lane.
+const fn water_edit(from: usize, to: usize, words: &'static [u32]) -> Code {
+    Code { len: 78528, fnv: 0x50dd1599dd208467, from, to, every_host: true, words }
+}
+const fn scalar(opcode: u32, dst: u32, a: u32, b: u32) -> u32 {
+    opcode | (dst << 16) | (b << 8) | a
+}
+const fn forward(opcode: u32, pc: u32, target: u32) -> u32 {
+    opcode | ((target - pc - 4) / 4)
+}
 &[
+    water_edit(0x88, 0xe0, &[
+        scalar(0x90000000, 8, 16, 129), // s8 = groups >> 1 (0 or 2)
+        scalar(0x90000000, 7, 16, 130), // s7 = groups >> 2 (0 or 1)
+        scalar(0x80800000, 17, 16, 129), // last group of the tile
+        scalar(0x90000000, 6, 10, 8), // tile index
+        scalar(0x80800000, 96, 129, 7), // 1 for half, 0 for full
+        scalar(0x87000000, 17, 10, 17), // group within tile
+    ]),
+    water_edit(0x1d0, 0x1d8, &[0x34021660, 0x34001460]), // xy <<= stride shift
+    // Test equal history dimensions before downsampling. Both paths convert
+    // the in-bounds, nonnegative coordinates to integers exactly once.
+    water_edit(0x11e90, 0x11ea8, &[
+        0x7e1c0f0e, 0x7e1e0f0f, 0x87ea067e,
+        forward(0xbf870000, 0x11e9c, 0x11f48),
+        0x2c1c1c81, 0x2c1e1e81,
+    ]),
+    // Only the half-resolution pass owns the other three pixels. Preserve
+    // the first store, the format selection and VCC in both paths.
+    water_edit(0x12f98, 0x12f9c, &[0xbf068060]),
+    water_edit(0x13048, 0x1304c, &[forward(0xbf850000, 0x13048, 0x131d4)]),
     // CS_DefragHeap_ComputeRelocations: thread groups of 128, two console waves, LDS.
     //
     // What the program does, between its `s_barrier`s (LDS offsets in bytes):

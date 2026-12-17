@@ -67,7 +67,7 @@ partial class JHX {
   var preset=new {name="JHX NR",effects=new[]{new {name=@"DLSSNR\DLSSNR_AI_Filter",scalingType=0,scale=new{x=1,y=1},
    parameters=new {__dlssnrModeVersion=4,modelPreset=0,multiPass=1,enableInputResolutionScaling=1,resolutionControl=1,inputResolutionPercent=vram<5500?50:Legacy?60:75,processingMode=1,sparseUpdateInterval=vram<5500?4:Legacy?3:2,residualTransfer=0,opticalFlowMethod=0,antiFlicker=0,residualMultiplier=0.8}}}};
   var config=new {alwaysRunAsAdmin=false,adminStartupDefaultsVersion=1,adminAutoStartDefaultsVersion=1,autoCheckForUpdates=false,showNotifyIcon=true,experimentalDlssnrSettingsVersion=2,
-    scalingModes=new[]{preset},profiles=new object[]{new{scalingMode=-1},new{name="JHX",packaged=false,pathRule=P(@"bin\JHX.exe"),classNameRule="larp",allowScalingMaximized=true,autoScale=1,scalingMode=0}}};
+    scalingModes=new[]{preset},profiles=new object[]{new{scalingMode=-1},new{name="JHX",packaged=false,pathRule=ActiveEngine,classNameRule="larp",allowScalingMaximized=true,autoScale=1,scalingMode=0}}};
   Write(P(NrCfg),new JavaScriptSerializer().Serialize(config));
  }
  Process StartNr(){

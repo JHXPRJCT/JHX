@@ -7,7 +7,6 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Automation;
 partial class JHX {
- int backdrop;
  static TextBlock JhxSymbol(string code,double size,string color){
   var icon=Txt(code,size,color);icon.FontFamily=new FontFamily("Segoe MDL2 Assets");return icon;
  }
@@ -37,7 +36,7 @@ partial class JHX {
   btn.IsEnabled=!busy;btn.FontSize=15;AutomationProperties.SetName(btn,label);btn.Style=(Style)Resources["JellyPlay"];
   return btn;
  }
- static readonly Lazy<BitmapImage>[] covers={EmbeddedImage("cover.jpg"),EmbeddedImage("sunset.png"),EmbeddedImage("beach.png")};
+ static readonly Lazy<BitmapImage> Beach=EmbeddedImage("beach.png");
  void Showcase(){
   var hero=new Grid{Height=detailedHome?266:269,Background=C("#20182F"),ClipToBounds=true};
   if(!detailedHome){
@@ -46,29 +45,26 @@ partial class JHX {
   }
   var picture=new Border();
   var gloss=new Border{Background=new LinearGradientBrush(Color.FromArgb(0,20,11,39),Color.FromArgb(155,19,12,31),90),Height=140,VerticalAlignment=VerticalAlignment.Bottom};
-  var tint=new Border();
-  var dots=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Bottom,HorizontalAlignment=HorizontalAlignment.Right,Margin=M(0,0,20,19)};
-  void RenderCover(){
-   bool cover=backdrop==0;
-   var brush=new ImageBrush(covers[backdrop].Value){Stretch=Stretch.UniformToFill,AlignmentY=AlignmentY.Top,ViewboxUnits=BrushMappingMode.RelativeToBoundingBox};
-   brush.Viewbox=cover?new Rect(0,detailedHome?.07:.105,1,.895):backdrop==1?new Rect(0,0,1,1):new Rect(0,.235,1,.65);
-   RenderOptions.SetBitmapScalingMode(picture,backdrop==1?BitmapScalingMode.HighQuality:BitmapScalingMode.Unspecified);
-   picture.Background=brush;
-   picture.OpacityMask=cover?null:new LinearGradientBrush(new GradientStopCollection{new GradientStop(Colors.Transparent,0),new GradientStop(Colors.Black,.34)},new Point(0,.5),new Point(1,.5));
-   picture.Margin=M(cover?155:0);picture.HorizontalAlignment=cover?HorizontalAlignment.Stretch:HorizontalAlignment.Right;
-   picture.Width=cover?double.NaN:422;
-   var shade=new LinearGradientBrush{StartPoint=new Point(0,.5),EndPoint=new Point(1,.5)};
-   Color dark=backdrop==0?Color.FromRgb(32,23,52):backdrop==1?Color.FromRgb(48,21,54):Color.FromRgb(58,38,86);
-   shade.GradientStops.Add(new GradientStop(dark,0));
-   shade.GradientStops.Add(new GradientStop(dark,cover?.23:.41));
-   dark.A=167;shade.GradientStops.Add(new GradientStop(dark,cover?.36:.56));
-   dark.A=0;shade.GradientStops.Add(new GradientStop(dark,cover?.60:.79));
-   tint.Background=shade;
-   for(int j=0;j<dots.Children.Count;j++){
-    var dot=(Button)dots.Children[j];dot.Width=j==backdrop?32:12;dot.Background=C(j==backdrop?"#FFF4FF":"#9AFFFFFF");
-   }
-  }
-  hero.Children.Add(picture);hero.Children.Add(tint);hero.Children.Add(gloss);
+  var sky=new Border{HorizontalAlignment=HorizontalAlignment.Right,
+   Background=new ImageBrush(Beach.Value){Stretch=Stretch.UniformToFill,AlignmentY=AlignmentY.Bottom,
+    ViewboxUnits=BrushMappingMode.RelativeToBoundingBox,Viewbox=new Rect(0,0,1,.305)}};
+  sky.OpacityMask=new LinearGradientBrush(new GradientStopCollection{new GradientStop(Colors.Transparent,0),new GradientStop(Colors.Black,.37)},new Point(0,.5),new Point(1,.5));
+  picture.HorizontalAlignment=HorizontalAlignment.Right;
+  hero.SizeChanged+=(s,e)=>{
+   sky.Width=e.NewSize.Width*.62;
+   picture.Width=Math.Min(sky.Width,Math.Max(0,e.NewSize.Height*1.22));
+  };
+  picture.Background=new ImageBrush(Beach.Value){Stretch=Stretch.UniformToFill,AlignmentY=AlignmentY.Top,
+   ViewboxUnits=BrushMappingMode.RelativeToBoundingBox,Viewbox=new Rect(0,.3,1,.52)};
+  RenderOptions.SetBitmapScalingMode(picture,BitmapScalingMode.HighQuality);
+  picture.OpacityMask=new LinearGradientBrush(new GradientStopCollection{new GradientStop(Colors.Transparent,0),new GradientStop(Colors.Black,.23)},new Point(0,.5),new Point(1,.5));
+  var shade=new LinearGradientBrush{StartPoint=new Point(0,.5),EndPoint=new Point(1,.5)};
+  var dark=Color.FromRgb(58,38,86);
+  shade.GradientStops.Add(new GradientStop(dark,0));shade.GradientStops.Add(new GradientStop(dark,.36));
+  dark.A=115;shade.GradientStops.Add(new GradientStop(dark,.50));
+  dark.A=0;shade.GradientStops.Add(new GradientStop(dark,.68));
+  var tint=new Border{Background=shade};
+  hero.Children.Add(sky);hero.Children.Add(picture);hero.Children.Add(tint);hero.Children.Add(gloss);
   var label=Line(JhxSymbol("\uE7FC",18,"#D8B3FF"),Txt(T("TEK OYUNCULU","SINGLE PLAYER"),12,"#E7C8FF",true));
   var heading=Txt("Grand Theft\nAuto VI",detailedHome?41:34,ink,true);
   heading.FontWeight=FontWeights.Bold;heading.LineHeight=detailedHome?44:37;heading.LineStackingStrategy=LineStackingStrategy.BlockLineHeight;heading.Margin=detailedHome?M(0,10,0,21):M(0,4,0,12);
@@ -76,13 +72,6 @@ partial class JHX {
   prefs.Height=prefs.Width=detailedHome?59:45;prefs.Padding=M();prefs.ToolTip=T("Görüntü ayarları","Display settings");AutomationProperties.SetName(prefs,(string)prefs.ToolTip);
   var inner=Stack(label,heading,Line(play,prefs));inner.Margin=M(detailedHome?36:30,0);inner.VerticalAlignment=VerticalAlignment.Center;
   inner.HorizontalAlignment=HorizontalAlignment.Left;hero.Children.Add(inner);
-  for(int i=0;i<3;i++){
-   int j=i;var choice=Btn("",()=>{if(backdrop!=j&&!busy){backdrop=j;RenderCover();RevealJhx(picture);}});
-   choice.Padding=M();choice.Height=11;choice.Margin=M(4,4,4,4);
-   choice.ToolTip=T("Kapak ","Cover ")+(i+1);AutomationProperties.SetName(choice,(string)choice.ToolTip);
-   dots.Children.Add(choice);
-  }
-  hero.Children.Add(dots);RenderCover();
   hero.SizeChanged+=(s,e)=>hero.Clip=new RectangleGeometry(new Rect(hero.RenderSize),25,25);
   Add(hero);
  }

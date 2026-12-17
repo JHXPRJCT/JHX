@@ -42,6 +42,7 @@ partial class JHX {
    if(!Regex.IsMatch(v["budget"],"^(default|2000|2500|3000|3500|4000|5000|6000|7000|8000)$"))v["budget"]="3500";
    foreach(var a in options)if(!a[1].Split('|').Contains(v[a[0]]))v[a[0]]="default";
   ValidatePerf();
+  if(!new[]{"dlss","fsr","off","xess"}.Contains(v["UPSCALER"]))v["UPSCALER"]=defaults["UPSCALER"];
   NormalizeFG(v["frame_generator"],v["frame_generation"]);
   if(!res.Split('|').Contains(v["RESOLUTION"]))v["RESOLUTION"]=defaults["RESOLUTION"];
   if(v["console"]!="series-x")v["console"]="series-s";
@@ -75,11 +76,40 @@ partial class JHX {
    }
    if(s!=old){Write(path+".bak",old);Write(path,s);}
  }
+ // Keep the installed Intel runtime outside the package. A game-side file
+ // must match the verified Intel build. No wildcard searches or PATH changes.
+ string XeFolder(){
+   var local=P(@"bin\xess");
+   if(File.Exists(Path.Combine(local,"libxess.dll")))return local;
+   if(File.Exists(P(@"bin\libxess.dll")))return P("bin");
+   if(string.IsNullOrEmpty(dir)||!Path.IsPathRooted(dir))return null;
+   var folder=Path.Combine(dir,"OptiScaler");var path=Path.Combine(folder,"libxess.dll");
+   if(!File.Exists(path))return null;
+   try{
+    using(var sha=System.Security.Cryptography.SHA256.Create())
+    using(var stream=File.OpenRead(path)){
+     var digest=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","");
+     return digest=="251659DD84A3E84DE67C886A4186E01F3ECA49B00641906FE38BB6B807E5D5B7"?folder:null;
+    }
+   }catch(IOException){return null;}catch(UnauthorizedAccessException){return null;}
+ }
  bool HasGame=>!string.IsNullOrWhiteSpace(dir)&&Path.IsPathRooted(dir)&&File.Exists(Path.Combine(dir,gameExe));
  bool Ready=>HasGame&&File.Exists(P(@"bin\JHX.exe"))&&File.Exists(P(ini))&&Directory.Exists(P(@"bin\shader-replace"));
+ string ActiveEngine=>P(@"bin\JHX.exe");
+ static bool EngineRunning(bool localOnly=false){
+  foreach(var name in new[]{"JHX"})
+   foreach(var proc in Process.GetProcessesByName(name)){
+    using(proc){
+     if(!localOnly)return true;
+     try{if(string.Equals(proc.MainModule.FileName,P(@"bin\"+name+".exe"),StringComparison.OrdinalIgnoreCase))return true;}
+     catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){return true;}
+    }
+   }
+  return false;
+ }
  ProcessStartInfo Plan(bool preload=false){
   var a=Choose(FreeMB(),Limited);
-  string exe=P(@"bin\JHX.exe");
+  string exe=ActiveEngine;
   string args="run \""+Path.Combine(dir,gameExe)+"\" --console "+v["console"]+" --execute";
   if(a.budget!="default")args+=" --stream-budget "+a.budget;
   var si=new ProcessStartInfo(exe,args){WorkingDirectory=Root,UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
@@ -108,12 +138,20 @@ partial class JHX {
   if(preload)put("NO_MODS","1");
   if(preload)env.Remove("JHX_LIVE_FG");else env["JHX_LIVE_FG"]="1";
   Tune(si,a,preload);PerfPlan(si,preload);
+  // XeSS stays optional. Leave the existing DLSS/FSR paths unchanged.
+  if(v["UPSCALER"]=="xess"){
+   string folder=XeFolder();
+   if(folder==null)throw new IOException(T("Intel XeSS bulunamadı. bin/xess/libxess.dll gerekiyor.","Missing Intel XeSS runtime. Expected bin/xess/libxess.dll."));
+   put("XESS_PATH",folder);
+  }
   put("LPT_DYNAMIC_POP","0");return si;
  }
  static void Run(ProcessStartInfo info,string path,Action<string> observe=null){
   using(var w=new StreamWriter(path,false,new UTF8Encoding(false)))
   using(var p=new Process{StartInfo=info}){
     w.AutoFlush=true;bool lost=false,hung=false;
+    var plan=info.EnvironmentVariables;
+    w.WriteLine("JHX 1.3.6 mode="+plan["JHX_MODE"]);
     DataReceivedEventHandler record=(s,e)=>{if(e.Data!=null)lock(w){if(SessionSignals.Lost(e.Data)){lost=true;hung|=SessionSignals.Hung(e.Data);}w.WriteLine(e.Data);observe?.Invoke(e.Data);}};
     p.OutputDataReceived+=record;p.ErrorDataReceived+=record;p.Start();p.BeginOutputReadLine();p.BeginErrorReadLine();p.WaitForExit();
     uint code=unchecked((uint)p.ExitCode);
@@ -162,11 +200,11 @@ partial class JHX {
    if(!HasGame){Browse();if(point==null||!HasGame)return;}
    if(!Ready)throw new IOException(T("JHX dosyaları eksik. Kurulum sekmesini kontrol et.","Missing JHX files. Check Setup."));
 
-   if(Process.GetProcessesByName("JHX").Any(p=>{try{return String.Equals(p.MainModule.FileName,P(@"bin\JHX.exe"),StringComparison.OrdinalIgnoreCase);}catch{return false;}finally{p.Dispose();}}))throw new Exception(T("Oyun zaten açık.","Game already running."));
+   if(EngineRunning(true))throw new Exception(T("Oyun zaten açık.","Game already running."));
    bool tightBudget;if(!CheckBudget(out tightBudget))return;
    CheckLocations();
    foreach(var s in new[]{"cache","data","logs","mods"})Directory.CreateDirectory(P(s));
-   ValidateFG();Save();ApplyIni();var start=Plan();if(tightBudget)TightSession(start);if(point!=null)PrepareReplay(point,start);else KeepHistory();log=P(@"logs\jhx-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".log");
+   ValidateFG();var start=Plan();Save();ApplyIni();if(tightBudget)TightSession(start);if(point!=null)PrepareReplay(point,start);else KeepHistory();log=P(@"logs\jhx-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".log");
    stats=new Counters();failed=false;busy=true;Draw();WindowState=System.Windows.WindowState.Minimized;
    var nr=StartNr();
    var source=point==null?Saves:start.EnvironmentVariables["LARP_DATA_DIR"].Substring(Root.Length).TrimStart((char)92)+@"\7952987A\saves";

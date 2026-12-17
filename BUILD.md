@@ -1,4 +1,4 @@
-# JHX 1.3.5 · Windows x64
+# JHX 1.3.6 · Windows x64
 Includes Atlas Package (Atlas, Mid-Layer, Loom) — GPL-3.0-or-later. See LICENSE and notices.
 
 ## Build / Derleme
@@ -9,7 +9,7 @@ Windows x64, Rust 1.98.1 MSVC, Visual Studio C++ tools, Windows SDK and DXC, .NE
     cd ..
     pwsh -NoProfile -File launcher/build.ps1 -Dest "$PWD/out"
 
-Copy engine/target/dist/larp.exe to bin/JHX.exe and use the v1.3.3 shader set, including both DXIL variants of the seven shadow programs in launcher/Updater.cs. The build writes shaders under engine/target/shader-replace. Keep the packaged SM 6.10 variants if the SDK cannot build them. Place the launcher output at the root. Third-party runtime DLLs are distributed separately in the full package.
+Copy engine/target/dist/larp.exe to bin/JHX.exe and keep the v1.3.5 shader set except for both variants of 2561af9577c47289.compute.dxil. Replace those two files with the freshly built versions for their respective heap sizes. The build writes shaders under engine/target/shader-replace. Keep the packaged SM 6.10 variants if the SDK cannot build them. Place the launcher output at the root. Third-party runtime DLLs are distributed separately in the full package.
 
 Motoru tam pakette bin/JHX.exe olarak kullanın. Tam paketteki bin/shader-replace klasörünü koruyun. Başlatıcı çıktılarını ana klasöre kopyalayın. Çalışma zamanı DLL dosyaları tam pakettedir.
 

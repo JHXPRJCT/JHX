@@ -746,6 +746,7 @@ pub(crate) struct Read {
     /// title's order ([`Read::texture`]), and the host textures they
     /// borrow.
     textures: Vec<Texture>,
+    shore: Vec<(usize, usize, Texture)>,
     copies: Vec<std::sync::Arc<crate::resource::HostTexture>>,
     /// What each of `textures` says of its texture to the list
     /// (`crate::host::HostList::stated`): its place in `copies`, and
@@ -784,6 +785,7 @@ pub(crate) fn read(count: u32, groups: *const u8, read: &mut Read) {
     read.textures.clear();
     read.copies.clear();
     read.says.clear();
+    read.shore.clear();
     read.twins.clear();
     read.refused = 0;
     #[cfg(feature = "diagnostics")]
@@ -879,6 +881,41 @@ pub(crate) fn read(count: u32, groups: *const u8, read: &mut Read) {
 }
 
 const BARRIER_FLAG_DISCARD: u32 = 1;
+
+// A discarded pooled lighting surface can be sampled outside the next
+// dispatch's writes. Initialize those holes without a full-frame copy.
+// See skuza-oss/vodka#1596. Both host queues are DIRECT (queues.rs).
+pub(crate) fn shore_surface(d: &windows::Win32::Graphics::Direct3D12::D3D12_RESOURCE_DESC) -> bool {
+    use windows::Win32::Graphics::{Direct3D12::*, Dxgi::Common::DXGI_FORMAT_R11G11B10_FLOAT};
+    d.Format == DXGI_FORMAT_R11G11B10_FLOAT && d.Dimension == D3D12_RESOURCE_DIMENSION_TEXTURE2D
+        && d.Flags.contains(D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET | D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS)
+        && d.DepthOrArraySize == 1 && d.MipLevels == 1 && d.SampleDesc.Count == 1
+        && (1..=2048).contains(&d.Width) && (1..=1080).contains(&d.Height)
+}
+
+fn shore_unique(group: &[Texture], i: usize) -> bool {
+    group.iter().enumerate().all(|(j, t)| j == i || t.resource != group[i].resource)
+}
+
+fn shore_finish(mut t: Texture) -> Option<Texture> {
+    if t.flags != BARRIER_FLAG_DISCARD || t.layout[0] != LAYOUT_UNDEFINED
+        || !matches!(t.layout[1], LAYOUT_UNORDERED_ACCESS | 20 | 26)
+        || t.sync.iter().any(|&s| s & SYNC_SPLIT != 0)
+        || t.sync[1] == SYNC_NONE || t.access[1] == ACCESS_NO_ACCESS
+        || !subresource_in_range([1; 3], t.sub, 0)
+    { return None; }
+    t.layout[0] = LAYOUT_RENDER_TARGET;
+    t.access[0] = ACCESS_RENDER_TARGET;
+    t.sync[0] = SYNC_RENDER_TARGET;
+    t.flags = 0;
+    Some(t)
+}
+
+fn shore_begin(t: &mut Texture) {
+    t.layout[1] = LAYOUT_RENDER_TARGET;
+    t.access[1] = ACCESS_RENDER_TARGET;
+    t.sync[1] = SYNC_RENDER_TARGET;
+}
 
 /// Queue-specific UAV / COMMON enhanced-barrier layout values that may touch a
 /// depth texture's colour twin alongside generic `UNORDERED_ACCESS` / `COMMON`.
@@ -1132,6 +1169,12 @@ impl Read {
             sub: r.sub,
             flags: r.flags,
         });
+        if copy.shore_clear && r.flags == BARRIER_FLAG_DISCARD {
+            let i = self.textures.len() - 1;
+            if let Some(after) = shore_finish(self.textures[i]) {
+                self.shore.push((i, at, after));
+            }
+        }
         self.says.push((at, written_layout(r.layout[1])));
     }
 
@@ -2040,10 +2083,28 @@ pub(crate) fn title_groups(list: &HostList, count: u32, groups: *const u8) -> bo
         for (_, at, twin, sub) in read.twins.iter().filter(|t| !t.0) {
             list.twin_out(&read.copies[*at], twin, *sub);
         }
-        if crate::perf_flags::deep_barriers() && !read.textures.is_empty() {
+        // Plan against original indices before refine_textures can drop entries.
+        if !read.shore.is_empty() {
+            read.shore.retain(|&(i, _, _)| shore_unique(&read.textures, i));
+        }
+        if !read.shore.is_empty() && let Some(host) = crate::host::host() {
+            flush(list);
+            list.mark_work();
+            for &(i, _, _) in &read.shore {
+                shore_begin(&mut read.textures[i]);
+            }
+            record(&list.list7, &read.kept, &read.textures);
+            for &(_, at, ref after) in &read.shore {
+                host.shore_zero(&list.list, &read.copies[at].texture);
+                record_textures7(&list.list7, std::slice::from_ref(after));
+            }
+        } else {
+            read.shore.clear();
+        }
+        if read.shore.is_empty() && crate::perf_flags::deep_barriers() && !read.textures.is_empty() {
             refine_textures(&mut read.textures);
         }
-        if !(read.kept.is_empty() && read.textures.is_empty()) {
+        if read.shore.is_empty() && !(read.kept.is_empty() && read.textures.is_empty()) {
             #[cfg(feature = "diagnostics")]
             crate::passes::by(stats::SITE_TITLE);
             list.mark_work();

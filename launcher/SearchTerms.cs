@@ -62,6 +62,6 @@ partial class JHX {
  ("WDDM_BATCH","Grafik komutlarını toplu gönder","Batch graphics submissions",11,2),
  ("INPLACE","Veriyi yerinde oku","Read copies in place",11,2),
  ("UPLOAD_POOL","Yükleme havuzu","Upload pool",11,2),
- ("UPSCALER","DLSS ve FSR","DLSS and FSR",1,0)
+ ("UPSCALER","DLSS, FSR ve Intel XeSS","DLSS, FSR and Intel XeSS",1,0)
  };
 }

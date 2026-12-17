@@ -11539,7 +11539,7 @@ impl Host {
                     }
                     .unwrap_or_else(|e| fail(format_args!("no heap for a thread's target views ({e})")))
                 };
-                let rtvs = heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, TARGET_SLOTS);
+                let rtvs = heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, TARGET_SLOTS + 1);
                 let dsvs = heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1);
                 // SAFETY: plain one-time queries of immutable heap start handles.
                 let (rtvs_start, dsvs_start) = unsafe {
@@ -11549,6 +11549,24 @@ impl Host {
             });
             (views.rtvs_start, views.dsvs_start)
         })
+    }
+
+    // Dedicated CPU descriptor, consumed immediately by the direct command list.
+    pub(crate) fn shore_zero(&self, list: &ID3D12GraphicsCommandList, target: &ID3D12Resource) {
+        let mut slot = self.target_views().0;
+        slot.ptr += (TARGET_SLOTS * self.rtv_size) as usize;
+        // SAFETY: single-layer typed R11 target in RENDER_TARGET layout, retained
+        // by the list. This thread owns the extra RTV descriptor exclusively.
+        unsafe {
+            self.device.CreateRenderTargetView(Some(target), None, slot);
+            list.ClearRenderTargetView(slot, &[0.0; 4], None);
+        }
+        static FIRST: std::sync::Once = std::sync::Once::new();
+        FIRST.call_once(|| {
+            // SAFETY: live resource held by this command list.
+            let d = unsafe { target.GetDesc() };
+            tracing::info!(width=d.Width, height=d.Height, "JHX shoreline clear recorded");
+        });
     }
 
     /// A host render target view of `resource` in this thread's render

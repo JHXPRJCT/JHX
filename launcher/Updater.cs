@@ -14,7 +14,7 @@ using Paths=System.IO.Path;
 partial class JHX {
  const string RepoId="JHXPRJCT/JHX", LauncherFile="JHXlauncher.exe";
  const string ReleaseApi="https://api.github.com/repos/"+RepoId+"/releases/latest";
- static readonly string[] ShadowPrograms={"002e93a6cc2aa355","07c93bfb77fecebb","0e64f14fae060d04","96ccb14ef981fd85","b1eb5db361c10621","c07823591d4c66c0","dbdbf36298727135"};
+ static readonly string[] ShadowPrograms={"002e93a6cc2aa355","07c93bfb77fecebb","0e64f14fae060d04","96ccb14ef981fd85","b1eb5db361c10621","c07823591d4c66c0","dbdbf36298727135","2561af9577c47289"};
  static readonly string[] ShaderFiles=ShadowPrograms.SelectMany(id=>new[]{@"bin\shader-replace\",@"bin\shader-replace\heap-2097152\"}.Select(folder=>folder+id+".compute.dxil")).ToArray();
  static readonly string[] UpdateFiles=ShaderFiles.Concat(new[]{@"bin\JHX.exe",@"support\JHX-Text.dll",LauncherFile}).ToArray();
  static Version InstalledVersion=>typeof(JHX).Assembly.GetName().Version;
@@ -94,7 +94,7 @@ partial class JHX {
    try{if(!mutex.WaitOne(3000))throw new IOException("JHXlauncher");}catch(AbandonedMutexException){}
    bool locked=true;
    try{
-    if(Process.GetProcessesByName("JHX").Any())throw new IOException("JHX is running");
+    if(EngineRunning())throw new IOException("JHX is running");
     var exe=Paths.Combine(root,LauncherFile);
     if(Digest(exe)!=Digest(P("apply.exe")))throw new InvalidDataException("JHX changed");
     var zip=P("update.zip");Plain(zip);

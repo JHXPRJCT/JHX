@@ -86,7 +86,6 @@ partial class JHX {
  static string Term(string value)=>new string(value.ToLowerInvariant().Replace('ı','i').Replace('İ','i').Normalize(NormalizationForm.FormD).Where(c=>CharUnicodeInfo.GetUnicodeCategory(c)!=UnicodeCategory.NonSpacingMark).ToArray()).Replace('_',' ');
  void Jump(int dest,int group,string key){
   CloseLayers();page=dest;
-  if(key=="Photos"){ViewPhonePhotos();return;}
   if(dest==2)category=group;
   if(dest==11)perfGroup=group;
   Draw();
@@ -109,7 +108,7 @@ partial class JHX {
    if(words.All(full.Contains))items.Add((name,dest,group,key,Term(key)==Term(query)?-2:key!=""&&label.StartsWith(Term(query))?-1:words.All(label.Contains)&&key!=""?0:key!=""?1:2));
   }
   for(int i=0;i<tabs.Length;i++)Entry(tabs[i],i,0,"",new[]{"home oyna play","display ekran çözünürlük","graphics grafik","controls klavye keyboard","advanced","setup kurulum oyun yolu","sessions log","save backup yedek","shader cache","fps map","fg frame generation","performance","mods","mission saves","language dil türkçe","dlc ultimate vice city"}[i]);
-  Entry(T("Fotoğraflar · F12","Photos · F12"),0,0,"Photos","kamera fotoğraf camera photos gallery");
+  Entry(T("Telefon fotoğrafları · F12","Phone photos · F12"),7,0,"Photos","telefon kamera fotoğraf phone camera photos gallery");
   foreach(var opt in options)Entry(opt[en?3:2],2,Category(opt[0]),opt[0],opt[2]+" "+opt[3]);
   foreach(var x in SearchTerms)Entry(en?x.english:x.tr,x.page,x.group,x.key,x.tr+" "+x.english);
   foreach(var x in items.OrderBy(i=>i.rank).ThenBy(i=>i.name.Length)){

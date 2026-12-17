@@ -30,7 +30,7 @@ partial class JHX {
   }
  }
  void Idle(){
-  if(busy||Process.GetProcessesByName("JHX").Any())throw new IOException(T("Önce oyunu kapat.","Close the game first."));
+  if(busy||EngineRunning())throw new IOException(T("Önce oyunu kapat.","Close the game first."));
  }
  static string Stamp=>DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,5);
  string Backup(){
@@ -98,6 +98,11 @@ partial class JHX {
   }catch(Exception e){Error(e);}finally{IsEnabled=true;}
  }
  void FilesPage(){
+  Section(T("FOTOĞRAFLAR","PHOTOS"));
+  var photos=Box(Row(Stack(Txt(T("Telefon fotoğrafları","Phone photos"),15,ink,true),
+    Txt(T("F12 ile ayrı kare PNG kaydı  ·  SDR","F12 saves a separate square PNG  ·  SDR"),13,sub)),
+    Btn(T("Telefon fotoğraflarını al","Export phone photos"),ViewPhonePhotos)),card,12);
+  photos.Tag="Photos";Add(photos);
   LocationPanel();
   Section(T("ÖNBELLEK","CACHE"));
   Note(T("Temizlenen dosyalar yeniden oluşturulurken geçici takılmalar olabilir. Derlenmiş shader paketi korunur.","Rebuilding cache can cause stutter. The compiled shader package stays intact."));

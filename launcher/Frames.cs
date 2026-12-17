@@ -25,7 +25,7 @@ partial class JHX {
  }
  void ValidateFG(){
   if(v["frame_generation"]=="off"||v["frame_generation"]=="default")return;
-  if(v["UPSCALER"]=="off")throw new Exception(T("Görüntü sekmesinde DLSS veya FSR seç.","Select DLSS or FSR on Display."));
+  if(v["UPSCALER"]=="off")throw new Exception(T("Görüntü sekmesinde DLSS, FSR veya XeSS seç.","Select DLSS, FSR or XeSS on Display."));
   if(v["frame_generator"]=="ditto"&&!Directory.Exists(P(@"bin\dittosr")))throw new Exception("DittoSR · bin\\dittosr");
   if(v["frame_generator"]=="anr"&&!Apex)throw new Exception(T("Apex dosyaları eksik.","Missing Apex files."));
   if(v["frame_generator"]=="skodar"||v["frame_generator"]=="dlss"){
