@@ -20,7 +20,7 @@ using IO=System.IO.Path;
 using Microsoft.Win32;
 [assembly:AssemblyTitle("JHXlauncher")]
 [assembly:AssemblyProduct("JHX")]
-[assembly:AssemblyVersion("1.3.6.0")]
+[assembly:AssemblyVersion("1.3.7.0")]
 partial class JHX:Window {
  const string ink="#F6F6FF",sub="#B0B1C6",violet="#CCAAFF",mint="#72EDC7",card="#1C1D29",bg="#12131D";
  StackPanel body;TextBlock status;Button play;

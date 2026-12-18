@@ -78,6 +78,8 @@
 //! more, up to a ceiling of the pool's use and the card's room under its
 //! target, at most the title's own budget ([`loan_ceiling`]), which every
 //! new look at the card in the pause may lower ([`Locked::pause_ceiling`]).
+//! During a deep world reload we retain a minimum working set within the
+//! requested pool (see [`reload_floor`]). GPU heap admission stays separate.
 //! The ceiling bounds all the pool's growth in the pause: the budget the
 //! title sees stands at most at it, never under the use ([`Locked::settle`]),
 //! so a hand-out under the lowered budget and the title's own reservations
@@ -179,6 +181,18 @@ pub const STREAMING_PAUSE: u8 = 1 << 1;
 /// reservations from the pool (its jobs' pages, which it refuses itself at
 /// the budget) without a loan each.
 const LOAN_STEP: u64 = 64 << 20;
+
+/// A reload can drain the previous world before the GPU releases its heaps.
+/// A zero-room sample then freezes even CPU requests at the drained size.
+/// Keep part of the existing logical pool available for the incoming world.
+/// One fixed floor per configured budget, never cumulative per allocation.
+/// Tiny pools keep their original policy. No extra loan or VRAM is reserved.
+fn reload_floor(lowered: u64) -> u64 {
+    if lowered < 1 << 30 {
+        return 0;
+    }
+    ((lowered / 2).min(2 << 30)) & !0xffff
+}
 
 /// The title's streaming categories, each with a budget of its own.
 const CATEGORIES: usize = 10;
@@ -601,7 +615,8 @@ impl Locked {
             return ceiling;
         }
         let used = self.used();
-        let fresh = loan_ceiling(used, OWN.load(Relaxed), Some(room));
+        let fresh = loan_ceiling(used, OWN.load(Relaxed), Some(room))
+            .max(reload_floor(LOWERED.load(Relaxed)));
         let ceiling = if ceiling == 0 { fresh } else { ceiling.min(fresh).max(used) };
         CEILING.store(ceiling, Relaxed);
         CEILING_LOOK.store(look, Relaxed);
@@ -630,8 +645,8 @@ impl Locked {
     /// The budget the title sees, kept to its streaming pause; at every
     /// hand-out and release. In the pause, with a lowered budget and figures
     /// of the card, the budget stands at most at the pause's ceiling, never
-    /// under the use ([`Locked::pause_ceiling`]): the card's room bounds all
-    /// the pool's growth in the pause, not only what a loan lets past the
+    /// under the use ([`Locked::pause_ceiling`]): beyond the reload floor,
+    /// the card's room bounds growth, including what a loan lets past the
     /// lowered budget ([`Locked::lend`]), but also the hand-outs that fit
     /// under it and the title's own reservations from the pool, which it
     /// checks against the budget itself. With no figures the budget is left
@@ -694,9 +709,9 @@ impl Locked {
             if held < lowered && PAUSE_SAID.fetch_or(SAID_HELD, Relaxed) & SAID_HELD == 0 {
                 tracing::info!(
                     card_room_mb = mb(room),
+                    reload_floor_mb = mb(reload_floor(lowered)),
                     "streamed memory: the title holds the game for the streaming around a point with {} MB of its \
-                     pool in use: its budget stands at {} MB in this pause, under the {} MB asked for, so that the \
-                     pool does not grow past the card's room",
+                     pool in use: its budget stands at {} MB in this pause, under the {} MB asked for",
                     mb(used),
                     mb(held),
                     mb(lowered)
@@ -2075,6 +2090,48 @@ mod tests {
         unarm_chunk();
         crate::cardmem::set_room(Some(4096 * MIB));
         serial
+    }
+
+    #[test]
+    fn reload_can_stream_after_the_old_world_drains_with_zero_card_room() {
+        for used in [636 * MIB, 778 * MIB + 15 * 65536] {
+            let _serial = title_of_statics(used, 3500 * MIB);
+            let t = Locked::take();
+            crate::cardmem::set_room(Some(0));
+            t.settle();
+            assert_eq!(t.budget(), 3500 * MIB);
+            T_PAUSE.store(STREAMING_PAUSE, Relaxed);
+            t.settle();
+            assert_eq!(t.budget(), 1750 * MIB);
+            assert!(t.budget() >= used + 64 * MIB);
+            for room in [0, 100, 0, 4096] {
+                T_USED.fetch_add(64 * MIB, Relaxed);
+                crate::cardmem::set_room(Some(room * MIB));
+                t.settle();
+                assert_eq!(t.budget(), 1750 * MIB);
+            }
+            assert_eq!(LOANS.load(Relaxed), 0);
+            T_PAUSE.store(0, Relaxed);
+            t.settle();
+            assert_eq!(t.budget(), 3500 * MIB);
+            assert_eq!(CEILING.load(Relaxed), 0);
+        }
+    }
+
+    #[test]
+    fn reload_floor_is_bounded_and_keeps_normal_streaming_pauses_unchanged() {
+        assert_eq!(reload_floor(0), 0);
+        assert_eq!(reload_floor(512 * MIB), 0);
+        assert_eq!(reload_floor(8192 * MIB), 2048 * MIB);
+        assert_eq!(reload_floor(3500 * MIB + 65536), 1750 * MIB);
+        for used in [2167 * MIB, 2442 * MIB] {
+            let _serial = title_of_statics(used, 3500 * MIB);
+            let t = Locked::take();
+            T_PAUSE.store(STREAMING_PAUSE, Relaxed);
+            crate::cardmem::set_room(Some(0));
+            t.settle();
+            assert_eq!(t.budget(), used);
+        }
     }
 
     #[test]

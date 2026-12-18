@@ -151,7 +151,7 @@ partial class JHX {
   using(var p=new Process{StartInfo=info}){
     w.AutoFlush=true;bool lost=false,hung=false;
     var plan=info.EnvironmentVariables;
-    w.WriteLine("JHX 1.3.6 mode="+plan["JHX_MODE"]);
+    w.WriteLine("JHX 1.3.7 mode="+plan["JHX_MODE"]);
     DataReceivedEventHandler record=(s,e)=>{if(e.Data!=null)lock(w){if(SessionSignals.Lost(e.Data)){lost=true;hung|=SessionSignals.Hung(e.Data);}w.WriteLine(e.Data);observe?.Invoke(e.Data);}};
     p.OutputDataReceived+=record;p.ErrorDataReceived+=record;p.Start();p.BeginOutputReadLine();p.BeginErrorReadLine();p.WaitForExit();
     uint code=unchecked((uint)p.ExitCode);
