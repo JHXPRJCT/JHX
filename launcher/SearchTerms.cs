@@ -13,7 +13,7 @@ partial class JHX {
  ("EXPOSURE","Pozlama","Exposure",1,0),
  ("nightLighting","Gece ışık titremesi","Night light flicker",2,1),
  ("localShadowGuard","RT yerel gölge koruması","Local RT shadow guard",2,1),
- ("input","Kontrol ve simgeler","Input and prompts",3,0),
+ ("input","Kontrol ve simgeler · TrueKeys","Input and prompts · TrueKeys",3,0),
  ("DS_TRIGGERS","DualSense tetikleri","DualSense triggers",3,0),
  ("KEYBOARD_DRIVING","Klavyeyle sürüş","Keyboard driving",3,0),
  ("FIRST_PERSON","Birinci şahıs kamerası","First-person camera",3,0),

@@ -1,4 +1,9 @@
-JHXlauncher v1.3.8   /   JHX   /   Windows x64
+JHXlauncher v1.3.8.1 Hotfix   /   JHX   /   Windows x64
+
+Kontroller → Kontrol ve simgeler → Klavye ve fare · TrueKeys. Önceki düzen için Klasik seçin.
+Görev kayıtları arka planda taranır. İlk dört profilin altında Diğer profiller ile tüm yuvalara erişin.
+Controls → Input and prompts → Keyboard + mouse · TrueKeys. Select Classic for the old layout.
+Mission saves scan in the background. Other profiles shows all nine slots.
 
 v1.3.8 · Profil 09 / Profile 09
 Series S · DLSS Kalite (RTX) — 720p → 1080p, 40 FPS sınırı, dinamik VRAM, kare üretimi kapalı.

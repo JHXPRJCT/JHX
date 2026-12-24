@@ -92,6 +92,9 @@ partial class JHX {
   void Assert(bool b,string what){if(!b)throw new Exception(what);}
   Assert(Ready,"paths");Assert(options.Count==88,"options");
   var summary=new List<string>{Hardware};
+  if(Environment.GetEnvironmentVariable("JHX_TEST_INPUT_LIBRARY")=="1"){
+   TestInputLibrary(summary);File.WriteAllLines(P("passed.txt"),summary);return;
+  }
   var snapshot=v;int beforeSlot=slot;bool wasDirty=dirty;dirty=true;
   foreach(bool lang in new[]{false,true}){
    bool wasEnglish=en;en=lang;
@@ -483,7 +486,7 @@ partial class JHX {
    System.Text.Encoding.Unicode.GetBytes(sample==testA?"Prologue":"Gear Up").CopyTo(tempHeader,40);
    BitConverter.GetBytes(sample==testA?0.8f:2.3f).CopyTo(tempHeader,344);File.WriteAllBytes(P(sample+@"\0"),tempHeader);
   }
-  currentPoint=testB;Recent(new[]{testB,testA});page=13;Draw();Assert(Points().Count(InBatch)==2&&chosen.dir==testB,"batch");
+  currentPoint=testB;Recent(new[]{testB,testA});page=13;Draw();WaitForLibrary();Assert(Points().Count(InBatch)==2&&chosen.dir==testB,"batch");
   for(int l=0;l<2;l++)for(int n=0;n<18;n++){
    en=l==1;hour=l;storyTab=n==16?1:0;page=n==17?14:n>=15?13:n==14?12:Math.Min(11,n);perfGroup=Math.Max(0,n-11);category=4;Draw();
    var view=(FrameworkElement)Content;view.Measure(new Size(1050,740));view.Arrange(new Rect(0,0,1050,740));view.UpdateLayout();
@@ -634,12 +637,12 @@ partial class JHX {
   }
   if(Environment.GetEnvironmentVariable("JHX_ONLINE_TEST")!=null){
    var errors=SyncOnline(i=>{},Environment.GetEnvironmentVariable("JHX_ONLINE_TEST")=="live"?null:Environment.GetEnvironmentVariable("JHX_ONLINE_TEST"));
-   onlineCache=null;var network=Points().Where(OnlinePoint).ToArray();
+   InvalidateLibrary();var network=Points().Where(OnlinePoint).ToArray();
    summary.Add("Online "+network.Length+" / "+network.Select(x=>x.name).Distinct().Count());
    if(errors.Length!=0)throw new Exception(string.Join(" / ",errors)+" "+network.Length);
    foreach(var p in network){Assert(ForSave(p)!=null&&Shot(ForSave(p))!=null,p.name);var replayCheck=Plan();PrepareReplay(p,replayCheck);}
    Assert(network.Length==available&&SyncOnline(i=>{},"unused").Length==0,"online count");
-   en=false;gpu=priorGpu;vram=priorVram;dirty=false;page=13;storyTab=7;currentPoint=null;offset=0;Draw();
+   en=false;gpu=priorGpu;vram=priorVram;dirty=false;page=13;storyTab=7;currentPoint=null;offset=0;Draw();WaitForLibrary();
    var firstGroup=network.Where(x=>x.name==chosen.name).ToArray();
    currentPoint=firstGroup.Last().dir;Draw();Assert(chosen.dir==currentPoint&&firstGroup.Length>1,"slot selection");
    for(int k=0;k<11;k++){offset=k;currentPoint=null;Draw();Assert(chosen!=null&&OnlinePoint(chosen),"online page");}

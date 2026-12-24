@@ -32,7 +32,7 @@ partial class JHX {
   try{
    Idle();Local(PackZip);Local(PackRef);
    var record=Read(P(PackRef)).Split('|');
-   var existing=Points().Where(p=>p.dir.StartsWith(@"missions\full-")&&p.pct==100).OrderByDescending(p=>p.time).FirstOrDefault();
+   var existing=(pagePoints??new System.Collections.Generic.List<PointSave>()).Where(p=>p.dir.StartsWith(@"missions\full-")&&p.pct==100).OrderByDescending(p=>p.time).FirstOrDefault();
    if(existing!=null){currentPoint=existing.dir;Recent(new[]{currentPoint});imports="";return;}
    string zip=P(PackZip);
    if(!File.Exists(zip)&&record.Length!=2){

@@ -1,5 +1,11 @@
-# JHX 1.3.8 · Windows x64
+# JHX 1.3.8.1 Hotfix · Windows x64
 Includes Atlas Package (Atlas, Mid-Layer, Loom) — GPL-3.0-or-later. See LICENSE and notices.
+
+The combined executable containing TrueKeys 0.6.2 is GPL-3.0-only. See notices/TrueKeys. Use [JHX-v1.3.8.1-Source.zip](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.8.1/JHX-v1.3.8.1-Source.zip) for the complete build tree. Git checkouts and automatic source archives omit three generated input graphics. For those checkouts, run the following command first with a local copy of that source package. It extracts only the three required files and checks their SHA-256 values.
+
+    pwsh -NoProfile -File Restore-InputAssets.ps1 -Archive ./JHX-v1.3.8.1-Source.zip
+
+Tam derleme için yukarıdaki Source.zip paketini kullanın. Git kopyalarında eksik üç tuş görselini aynı paketten almak için yukarıdaki komutu çalıştırın. Tam kaynak paketinde bu adım gerekmez.
 
 ## Build / Derleme
 Windows x64, Rust 1.98.1 MSVC, Visual Studio C++ tools, Windows SDK and DXC, .NET SDK and .NET Framework 4.8 reference assemblies. Run in a Visual Studio developer PowerShell session with dxc.exe on PATH. Set DXC or DXC_6_10 to the compiler path if needed.
@@ -9,7 +15,9 @@ Windows x64, Rust 1.98.1 MSVC, Visual Studio C++ tools, Windows SDK and DXC, .NE
     cd ..
     pwsh -NoProfile -File launcher/build.ps1 -Dest "$PWD/out"
 
-Copy engine/target/dist/larp.exe to bin/JHX.exe and keep the v1.3.5 shader set except for both variants of 2561af9577c47289.compute.dxil. Replace those two files with the freshly built versions for their respective heap sizes. The build writes shaders under engine/target/shader-replace. Keep the packaged SM 6.10 variants if the SDK cannot build them. Place the launcher output at the root. Third-party runtime DLLs are distributed separately in the full package.
+Start with a clean copy of the v1.3.8 full package. Copy engine/target/dist/larp.exe to JHX/bin/JHX.exe and out/JHXlauncher.exe to JHX/JHXlauncher.exe. Preserve all v1.3.8 shader files. Keep the combined software license and third-party notices outside the JHX runtime directory.
+
+For the launcher tests set JHX_TEST_13=1 and run launcher/build.ps1 -Test with a fresh destination. Repeat with JHX_TEST_INPUT_LIBRARY=1 for the synthetic mission archive and keyboard routes. For input tests run cargo test --locked --profile dist -p truekeys-host -p truekeys-controls -p truekeys-runtime --lib in engine.
 
 Motoru tam pakette bin/JHX.exe olarak kullanın. Tam paketteki bin/shader-replace klasörünü koruyun. Başlatıcı çıktılarını ana klasöre kopyalayın. Çalışma zamanı DLL dosyaları tam pakettedir.
 

@@ -18,9 +18,14 @@ partial class JHX {
   }finally{v=original;slot=active;dirty=changed;}
  }
  static string CultureTitle(string text)=>System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text);
+ int[] MainSlots(){
+  var main=new[]{5,CanUseDLSS?QualityS:0,2,7};
+  if(Array.IndexOf(main,slot)<0)main[3]=slot;
+  return main;
+ }
  Window ProfileDialog(){
   var dlg=new Window{Title=T("Profil seç","Choose a profile"),Owner=this,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
-   Width=Math.Min(740,SystemParameters.WorkArea.Width-12),Height=Math.Min(715,SystemParameters.WorkArea.Height-12),
+   Width=Math.Min(740,SystemParameters.WorkArea.Width-12),Height=Math.Min(440,SystemParameters.WorkArea.Height-12),
    WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,Background=C(bg),FontFamily=FontFamily,Resources=Resources};
   var wrap=new DockPanel{Margin=new Thickness(22,18,22,20)};
   var shell=Box(wrap,bg,0,0);shell.BorderThickness=new Thickness(1);shell.BorderBrush=C("#484552");dlg.Content=shell;
@@ -33,7 +38,14 @@ partial class JHX {
   DockPanel.SetDock(chip,Dock.Top);wrap.Children.Add(chip);
   var cards=new UniformGrid{Columns=dlg.Width>=660?2:1,Margin=M(-4,0,0,0)};
   var labels=Slots;
-  for(int i=0;i<labels.Length;i++){
+  var main=MainSlots();
+  var scroll=new ScrollViewer{Content=cards,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
+  bool expanded=false;Button more=null;
+  void RenderCards(){
+   cards.Children.Clear();
+   more.Content=expanded?T("Ana profiller","Main profiles"):T("Diğer profiller","Other profiles");
+   dlg.Height=Math.Min(expanded?715:440,SystemParameters.WorkArea.Height-12);
+   foreach(int i in expanded?System.Linq.Enumerable.Range(0,labels.Length):(System.Collections.Generic.IEnumerable<int>)main){
    int index=i;bool current=i==slot;
    string accent=current?"#FF8DBB":sub;
    var headingRow=Row(Txt(labels[i],16,ink,true),Txt(current?"✓":(i+1).ToString("00"),14,accent,true));
@@ -50,10 +62,14 @@ partial class JHX {
    key.GotKeyboardFocus+=(s,e)=>border.BorderBrush=C(ink);
    key.LostKeyboardFocus+=(s,e)=>border.BorderBrush=C(current?"#FF73AC":"#37394C");
    AutomationProperties.SetName(key,labels[i]+" "+detail.Text);
-   if(current)dlg.ContentRendered+=(s,e)=>key.Focus();
+   if(current&&!expanded)dlg.ContentRendered+=(s,e)=>key.Focus();
    cards.Children.Add(key);
+   }
+   scroll.ScrollToTop();
   }
-  wrap.Children.Add(new ScrollViewer{Content=cards,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
+  more=Btn("",()=>{expanded=!expanded;RenderCards();});
+  DockPanel.SetDock(more,Dock.Bottom);wrap.Children.Add(more);
+  wrap.Children.Add(scroll);RenderCards();
   return dlg;
  }
  void ChooseProfile(){

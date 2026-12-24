@@ -9,6 +9,7 @@ $refs+="/r:$fx\System.Windows.Forms.dll"
 $args2=@(Get-ChildItem scenes/scene* -File | ForEach-Object {"/resource:scenes/$($_.Name),$($_.BaseName).image"})
 $args2+=@(Get-ChildItem story/shot* -File | ForEach-Object {"/resource:story/$($_.Name),$($_.BaseName).image"})
 $args2+='/resource:online.tsv' 
+$args2+='/resource:../engine/truekeys/config/truekeys.ini,truekeys.ini'
 $args2+='/resource:beach.png'
 $args2+='/resource:brand.png'
 if($Test){$args2+='/define:TEST'}

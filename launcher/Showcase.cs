@@ -18,6 +18,7 @@ partial class JHX {
  }
  void NavigateJhx(int target){
   CloseLayers();if(page==target)return;
+  if(target==13)InvalidateLibrary();
   page=target;Draw();RevealJhx(body);
  }
  static StackPanel JhxPlayLabel(string label){

@@ -7,10 +7,13 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Controls;
 using System.Threading.Tasks;
+using System.Threading;
 partial class JHX {
  const string StoryRoot=@"0009000000000001\00000000-0000-0000-0000-00007952987a";
  class PointSave {
   public string dir,name,source,slot,startId;
+  public Story mission;
+  public bool indexed;
   public float pct;
   public long time;
   public string Label=>name+"    ·    "+pct.ToString("0.#")+"%    ·    "+source+"    /    "+slot.Substring(4,4)+(time>0&&time<32503680000?"    ·    "+DateTimeOffset.FromUnixTimeSeconds(time).LocalDateTime.ToString("dd.MM.yy HH:mm"):"");
@@ -66,21 +69,30 @@ partial class JHX {
     if(p!=null)yield return p;
    }
  }
- List<PointSave> Points(){
+ List<PointSave> Points()=>ReadLibrary(en,CancellationToken.None);
+ static List<PointSave> ReadLibrary(bool english,CancellationToken cancel){
+  string T(string tr,string eng)=>english?eng:tr;
   var points=ScanPoints(Saves,T("Ana","Main")).ToList();
-  points.AddRange(OnlineList());
+  cancel.ThrowIfCancellationRequested();
+  points.AddRange(OnlineList(english));
+  var known=new HashSet<(long,string)>(points.Select(x=>(x.time,x.slot)));
   foreach(var root in Folders("missions","(?!online-)[a-z0-9-]+")){
+   cancel.ThrowIfCancellationRequested();
    foreach(var item in ScanPoints(root,root.StartsWith(@"missions\full-")?"100%":T("Arşiv","Archive"))){
-    if(root.Contains("auto-")&&points.Any(y=>item.time==y.time&&item.slot==y.slot))continue;
+    if(!known.Add((item.time,item.slot))&&root.Contains("auto-"))continue;
     var marker=Regex.Match(Path.GetFileName(root),@"^start-([1-5])-([0-9]+)-");
     if(marker.Success){item.startId=marker.Groups[1].Value+"."+marker.Groups[2].Value;item.source=T("Başlangıç","Start");}
     points.Add(item);
    }
   }
-  foreach(var root in Folders("replays","[a-z0-9-]+"))
+  var replayKeys=new HashSet<(long,string,string,float)>(points.Select(x=>(x.time,x.name,x.slot,x.pct)));
+  foreach(var root in Folders("replays","[a-z0-9-]+")){
+   cancel.ThrowIfCancellationRequested();
    foreach(var rp in ScanPoints(root+@"\"+Saves,T("Tekrar","Replay")))
-    if(!points.Any(x=>x.time==rp.time&&x.name==rp.name&&x.slot==rp.slot&&x.pct==rp.pct))points.Add(rp);
-  return points.OrderBy(p=>ForSave(p)?.order??999).ThenByDescending(p=>p.startId!=null).ThenBy(p=>p.pct).ThenBy(p=>p.time).ToList();
+    if(replayKeys.Add((rp.time,rp.name,rp.slot,rp.pct)))points.Add(rp);
+  }
+  foreach(var p in points){p.mission=ForSave(p);p.indexed=true;}
+  return points.OrderBy(p=>p.mission?.order??999).ThenByDescending(p=>p.startId!=null).ThenBy(p=>p.pct).ThenBy(p=>p.time).ToList();
  }
  static string CopyPoint(PointSave p,string root){
   var check=ReadPoint(p.dir,p.source);
@@ -132,16 +144,53 @@ partial class JHX {
   finally{IsEnabled=true;Draw();}
  }
  List<PointSave> pagePoints;
- bool pageLanguage;
+ bool pageLanguage,focusAfterScan;
+ CancellationTokenSource libraryScan;
+ string libraryError;
+ void InvalidateLibrary(bool focus=false){
+  libraryScan?.Cancel();libraryScan=null;
+  pagePoints=null;chosen=null;libraryError=null;focusAfterScan=focus;
+ }
+ void ReadLibraryAsync(){
+  var scan=new CancellationTokenSource();
+  var english=en;var root=activeSaves;
+  pageLanguage=english;libraryScan=scan;
+  var dispatcher=Dispatcher;
+  Task.Run(()=>{
+   List<PointSave> found=null;string error=null;
+   try{found=ReadLibrary(english,scan.Token);}
+   catch(OperationCanceledException)when(scan.IsCancellationRequested){}
+   catch(Exception e){error=e.Message;}
+   if(dispatcher.HasShutdownStarted)return;
+   dispatcher.BeginInvoke(new Action(()=>{
+    scan.Dispose();
+    if(scan!=libraryScan)return;
+    libraryScan=null;
+    if(page!=13||root!=activeSaves||english!=en)return;
+    pagePoints=found;libraryError=error;
+    if(found!=null&&focusAfterScan&&(storyTab==0||storyTab==6)){
+     var visible=found.Where(x=>storyTab==6?InBatch(x):!OnlinePoint(x));
+     offset=Math.Max(0,visible.ToList().FindIndex(x=>x.dir==currentPoint)/3);
+    }
+    focusAfterScan=false;
+    Draw();
+   }));
+  });
+ }
  void MissionPage(){
-  play.Content=T("Ana oyunu aç","Main game");
-  List<PointSave> list;
-  try{
-   if(storyTab!=7||pagePoints==null||pageLanguage!=en||onlineCache==null){
-    pagePoints=Points();pageLanguage=en;
+  if(pageLanguage!=en)InvalidateLibrary(focusAfterScan);
+  var list=pagePoints;
+  if(list==null){
+   chosen=null;play.IsEnabled=false;play.Content=T("Kayıt seç","Select save");
+   if(libraryError!=null){
+    Note(libraryError);
+    Add(Btn(T("Tekrar dene","Retry"),()=>{InvalidateLibrary(true);Draw();}));
+   }else{
+    Note(T("Kayıtlar arka planda okunuyor…","Reading saves in the background…"));
+    if(libraryScan==null&&!busy)ReadLibraryAsync();
    }
-   list=pagePoints;
-  }catch(Exception e){Note(e.Message);return;}
+   return;
+  }
   var selected=list.Find(p=>p.dir==currentPoint)??list.FirstOrDefault();
   Func<string,TextBox> field=s=>new TextBox{Text=s,Background=C(bg),Foreground=C(ink),CaretBrush=C(mint),BorderBrush=C("#393949"),Padding=M(10,7,10,7),FontSize=15,VerticalContentAlignment=System.Windows.VerticalAlignment.Center};
   var search=field(selected?.name??"");

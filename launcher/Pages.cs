@@ -99,10 +99,28 @@ partial class JHX {
    else Slide(a[0],title,a[1],null,null,tip);
   }
  }
+ const string KeyFile=@"TrueKeys\truekeys.ini";
+ static void EnsureTrueKeys(){
+  Local(KeyFile);
+  if(File.Exists(P(KeyFile)))return;
+  Directory.CreateDirectory(P("TrueKeys"));
+  using(var resource=typeof(JHX).Assembly.GetManifestResourceStream("truekeys.ini")){
+   if(resource==null)throw new IOException("TrueKeys configuration missing");
+   using(var output=File.Open(P(KeyFile),FileMode.CreateNew,FileAccess.Write,FileShare.None))resource.CopyTo(output);
+  }
+ }
  void ControlsPage(){
   Section(T("GİRİŞ","INPUT"));
-  Field("input",T("Kontrol ve simgeler","Input and prompts"),"auto|playstation|ps4|ps5|xbox|keys",T("Otomatik|PlayStation|PS4 · DualShock 4|PS5 · DualSense|Xbox|Klavye ve fare","Automatic|PlayStation|PS4 · DualShock 4|PS5 · DualSense|Xbox|Keyboard and mouse"));
-  Toggle("DS_TRIGGERS",T("DualSense tetikleri","DualSense triggers"));Toggle("KEYBOARD_DRIVING",T("Klavyeyle sürüş","Keyboard driving"));
+  var device=Field("input",T("Kontrol ve simgeler","Input and prompts"),"auto|playstation|ps4|ps5|xbox|keys|classic",T("Otomatik|PlayStation|PS4 · DualShock 4|PS5 · DualSense|Xbox|Klavye ve fare · TrueKeys|Klavye ve fare · Klasik","Automatic|PlayStation|PS4 · DualShock 4|PS5 · DualSense|Xbox|Keyboard + mouse · TrueKeys|Keyboard + mouse · Classic"));
+  device.SelectionChanged+=(sender,args)=>Draw();
+  if(v["input"]=="keys"){
+   Add(Row(Txt("TrueKeys 0.6.2",15,mint,true),Btn(T("Tuş ayarlarını aç","Open bindings folder"),()=>{
+    Idle();EnsureTrueKeys();System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(P("TrueKeys")){UseShellExecute=true});
+   })));
+   Note(T("Yaya, araç ve menü tuşları ayrı ayarlanır. Oyun kapalıyken truekeys.ini dosyasını düzenle. Eski düzen için Klasik seç.","Separate bindings for walking, vehicles and menus. Edit truekeys.ini with the game closed. Choose Classic for the previous layout."));
+  }
+  Toggle("DS_TRIGGERS",T("DualSense tetikleri","DualSense triggers"));
+  if(v["input"]!="keys")Toggle("KEYBOARD_DRIVING",T("Klavyeyle sürüş","Keyboard driving"));
   Field("FIRST_PERSON",T("Birinci şahıs kamerası","First-person camera"),"off|on");
   Section(T("ARAYÜZ","INTERFACE"));
   Field("language",T("F10 menü dili","F10 menu language"),"default|tr|en",T("Varsayılan|Türkçe|English","Default|Türkçe|English"));

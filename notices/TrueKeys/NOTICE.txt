@@ -1,0 +1,22 @@
+JHX 1.3.8.1 Hotfix, 2026-12-25
+
+The combined engine with TrueKeys is licensed under GNU GPL version 3 only.
+Individual components and third-party assets retain their respective notices.
+See LICENSE, THIRD-PARTY.md and the font and Kenney license files here.
+The standalone installer and its bindings editor are not included.
+
+TrueKeys 0.6.2 by FiveNine, upstream revision 4393c80
+https://github.com/FiveNine/truekeys/releases/tag/v0.6.2
+Upstream source archive SHA-256
+92028735AEA1B45923308DBC194B5E7A025C2CBDEDCB8FB78F56DEEC6DC76543
+
+Embedded port from Darner v2026.12.24.02, native/truekeys
+https://git.gtahub.st/TrustNo1/Darner/releases/tag/v2026.12.24.02
+Darner source archive SHA-256
+A8B93B5F946303572D2518FF983A0029BA402FE218938E1F268F264472CA1283
+
+JHX modifications, December 2026
+The controls module uses upstream 0.6.2 hooks.rs and omits the Darner-specific
+pad module. JHX handles runtime selection, build checks, input ownership,
+the settings-panel callback, logging and a separate configuration directory.
+The source archive accompanying this release includes engine/truekeys.

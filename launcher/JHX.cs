@@ -20,7 +20,7 @@ using IO=System.IO.Path;
 using Microsoft.Win32;
 [assembly:AssemblyTitle("JHXlauncher")]
 [assembly:AssemblyProduct("JHX")]
-[assembly:AssemblyVersion("1.3.8.0")]
+[assembly:AssemblyVersion("1.3.8.1")]
 partial class JHX:Window {
  const string ink="#F6F6FF",sub="#B0B1C6",violet="#CCAAFF",mint="#72EDC7",card="#1C1D29",bg="#12131D";
  StackPanel body;TextBlock status;Button play;
@@ -100,6 +100,7 @@ partial class JHX:Window {
   if(status!=null)status.Text=busy?T("Oyun açık","Running"):dirty?T("Kaydedilmemiş ayarlar","Unsaved changes"):Ready?T("Başlatmaya hazır","Ready to play"):T("Kurulum gerekli","Setup needed");
  }
  void Draw(){
+  if(page!=13&&libraryScan!=null)InvalidateLibrary();
   string[] tabs=en?new[]{"Play","Display","Graphics","Controls","Advanced","Setup","Sessions","Saves & Shaders","Shaders","FPS map","Frame generation","Performance","Mods","Mission saves","Language Center","DLC"}:new[]{"Oyna","Görüntü","Grafik","Kontroller","Gelişmiş","Kurulum","Oturumlar","Kayıt ve Shader","Shader","FPS haritası","Kare üretimi","Performans","Modlar","Görev kayıtları","Dil Merkezi","DLC"};
   string[] glyphs={"\uE768","\uE7F4","\uE91B","\uE7FC","\uE9E9","\uE8B7","\uE9D9","\uE74E","\uE9F9","\uE909","\uE7F8","\uE945","\uE74C","\uE823","\uE774","\uE7B8"};
   tabs[0]=T("Ana sayfa","Home");glyphs[0]="\uE80F";
@@ -107,7 +108,7 @@ partial class JHX:Window {
     upgrade=Btn("",CheckRelease);
   PaintRelease();
   upgrade.Padding=M(4,6,4,6);upgrade.FontSize=13;upgrade.Margin=M(0,4,0,7);upgrade.IsEnabled=!busy;
-  var foot=Stack(upgrade,Txt("JHX   /   "+InstalledVersion.ToString(3),12,violet,true));foot.Margin=M(15,0,15,12);DockPanel.SetDock(foot,Dock.Bottom);sidebar.Children.Add(foot);
+  var foot=Stack(upgrade,Txt("JHX   /   "+VersionLabel,12,violet,true));foot.Margin=M(15,0,15,12);DockPanel.SetDock(foot,Dock.Bottom);sidebar.Children.Add(foot);
   var nav=Stack();sidebar.Children.Add(new ScrollViewer{VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Content=nav});
   foreach(int i in new[]{0,13,12,15,14,1,2,10,11,3,4,9,5,6,7,8}){
    if(i==1||i==5){
@@ -145,7 +146,7 @@ partial class JHX:Window {
  string NameFor(string s){
   switch(s){
    case "default":return T("Varsayılan","Default");case "0":case "off":return T("Kapalı","Off");case "on":return T("Açık","On");case "auto":return T("Otomatik","Auto");
-   case "series-s":return "Series S";case "series-x":return "Series X";case "ps4":return "DualShock 4";case "ps5":return "DualSense";case "playstation":return "PlayStation";case "keys":return T("Klavye + fare","Keyboard + mouse");case "xbox":return "Xbox";
+   case "series-s":return "Series S";case "series-x":return "Series X";case "ps4":return "DualShock 4";case "ps5":return "DualSense";case "playstation":return "PlayStation";case "keys":return "TrueKeys";case "classic":return T("Klavye + fare · Klasik","Keyboard + mouse · Classic");case "xbox":return "Xbox";
    case "low":return T("Düşük","Low");case "medium":return T("Orta","Medium");case "high":return T("Yüksek","High");case "quality":return T("Kalite","Quality");case "balanced":return T("Dengeli","Balanced");case "ultra performance":return T("Ultra Performans","Ultra Performance");case "ultra quality":return T("Ultra Kalite","Ultra Quality");case "performance":return T("Performans","Performance");
    case "borderless":return T("Kenarlıksız","Borderless");case "windowed":return T("Pencere","Windowed");case "unlimited":return T("Sınırsız","Unlimited");
    case "native":return "Native  ·  1:1";case "xess":return "Intel XeSS";case "dlss":case "fsr":return s.ToUpperInvariant();

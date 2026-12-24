@@ -122,8 +122,11 @@ partial class JHX {
   put("CACHE_DIR",P("cache"));put("DATA_DIR",P("data"));put("LOG","info");
   if(activeSaves!=null&&!preload)put("JHX_SAVE_DIR",P(Saves));
   put("DLSS_PATH",P(@"bin\dlss"));put("FSR_PATH",P(@"bin\fsr"));put("SHADER_REPLACE",P(@"bin\shader-replace"));
-  put("CONTROLS",v["input"]=="keys"?"mnk":v["input"]=="auto"?"auto":"pad");put("PROMPTS",v["input"].StartsWith("ps")?"playstation":v["input"]);
+  bool tk=v["input"]=="keys"&&!preload;
+  put("CONTROLS",tk?"pad":v["input"]=="classic"||v["input"]=="keys"?"mnk":v["input"]=="auto"?"auto":"pad");
+  put("PROMPTS",tk?"xbox":v["input"]=="classic"?"keys":v["input"].StartsWith("ps")?"playstation":v["input"]);
   foreach(var kv in v)if(char.IsUpper(kv.Key[0])&&kv.Value!="default")put(kv.Key,kv.Value);
+  if(tk){put("JHX_TRUEKEYS","1");put("KEYBOARD_DRIVING","0");}
   if(v["input"]=="ps4"){put("DS_TRIGGERS","0");put("DS_HAPTICS","0");}
   env["JHX_GPU"]=gpu.Replace("NVIDIA GeForce ","").Replace("AMD Radeon ","").Replace(" Laptop GPU","M");
   try{string cpu=Convert.ToString(Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0","ProcessorNameString",""));
@@ -152,7 +155,7 @@ partial class JHX {
   using(var p=new Process{StartInfo=info}){
     w.AutoFlush=true;bool lost=false,hung=false;
     var plan=info.EnvironmentVariables;
-    w.WriteLine("JHX 1.3.8 mode="+plan["JHX_MODE"]);
+    w.WriteLine("JHX "+VersionLabel+" mode="+plan["JHX_MODE"]);
     DataReceivedEventHandler record=(s,e)=>{if(e.Data!=null)lock(w){if(SessionSignals.Lost(e.Data)){lost=true;hung|=SessionSignals.Hung(e.Data);}w.WriteLine(e.Data);observe?.Invoke(e.Data);}};
     p.OutputDataReceived+=record;p.ErrorDataReceived+=record;p.Start();p.BeginOutputReadLine();p.BeginErrorReadLine();p.WaitForExit();
     uint code=unchecked((uint)p.ExitCode);
@@ -205,7 +208,7 @@ partial class JHX {
    bool tightBudget;if(!CheckBudget(out tightBudget))return;
    CheckLocations();
    foreach(var s in new[]{"cache","data","logs","mods"})Directory.CreateDirectory(P(s));
-   ValidateFG();var start=Plan();Save();ApplyIni();if(tightBudget)TightSession(start);if(point!=null)PrepareReplay(point,start);else KeepHistory();log=P(@"logs\jhx-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".log");
+   ValidateFG();var start=Plan();if(v["input"]=="keys")EnsureTrueKeys();Save();ApplyIni();if(tightBudget)TightSession(start);if(point!=null)PrepareReplay(point,start);else KeepHistory();log=P(@"logs\jhx-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".log");
    stats=new Counters();failed=false;busy=true;Draw();WindowState=System.Windows.WindowState.Minimized;
    var nr=StartNr();
    var source=point==null?Saves:start.EnvironmentVariables["LARP_DATA_DIR"].Substring(Root.Length).TrimStart((char)92)+@"\7952987A\saves";
@@ -214,7 +217,7 @@ partial class JHX {
    ReadSessionSettings();
    Save();
   }catch(Exception ex){WindowState=System.Windows.WindowState.Normal;Error(ex);}
-  finally{pagePoints=null;if(busy){busy=false;WindowState=System.Windows.WindowState.Normal;Draw();Activate();}}
+  finally{InvalidateLibrary();if(busy){busy=false;WindowState=System.Windows.WindowState.Normal;Draw();Activate();}}
  }
 }
 

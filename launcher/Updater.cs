@@ -18,9 +18,10 @@ partial class JHX {
  static readonly string[] ShaderFiles=ShadowPrograms.SelectMany(id=>new[]{@"bin\shader-replace\",@"bin\shader-replace\heap-2097152\"}.Select(folder=>folder+id+".compute.dxil")).ToArray();
  static readonly string[] UpdateFiles=ShaderFiles.Concat(new[]{@"bin\JHX.exe",@"support\JHX-Text.dll",LauncherFile}).ToArray();
  static Version InstalledVersion=>typeof(JHX).Assembly.GetName().Version;
+ static string VersionLabel=>InstalledVersion.ToString(InstalledVersion.Revision>0?4:3);
  static Version TagVersion(string tag){
-  if(!Regex.IsMatch(tag??"",@"^v[0-9]{1,5}\.[0-9]{1,5}(?:\.[0-9]{1,5})?\z"))throw new InvalidDataException("GitHub version");
-  var v=Version.Parse(tag.Substring(1));return new Version(v.Major,v.Minor,Math.Max(0,v.Build),0);
+  if(!Regex.IsMatch(tag??"",@"^v[0-9]{1,5}(?:\.[0-9]{1,5}){1,3}\z"))throw new InvalidDataException("GitHub version");
+  var v=Version.Parse(tag.Substring(1));return new Version(v.Major,v.Minor,Math.Max(0,v.Build),Math.Max(0,v.Revision));
  }
  static MenuAsset SelectUpdate(MenuRelease release,Version current){
   if(release==null||release.draft||release.prerelease)throw new InvalidDataException("GitHub release");
@@ -165,7 +166,7 @@ partial class JHX {
    var release=await Task.Run(()=>Lookup<MenuRelease>(ReleaseApi));
    var asset=SelectUpdate(release,InstalledVersion);
    newerTag=asset==null?null:release.tag_name;PaintRelease();
-   if(asset==null){status.Text=T("En güncel sürüm kurulu","Up to date")+"  ·  "+InstalledVersion.ToString(3);return;}
+   if(asset==null){status.Text=T("En güncel sürüm kurulu","Up to date")+"  ·  "+VersionLabel;return;}
    if(!Confirm()){Update();return;}
    string id=".jhx-update-"+Guid.NewGuid().ToString("N");Local(id);folder=P(id);Directory.CreateDirectory(folder);
    string zip=Paths.Combine(folder,"update.zip"),worker=Paths.Combine(folder,"apply.exe");

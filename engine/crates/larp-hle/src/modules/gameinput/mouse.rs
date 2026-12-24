@@ -50,7 +50,21 @@ pub fn controls_mode() -> ControlsMode {
     })
 }
 
+static TRUEKEYS_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+/// The independent TrueKeys input backend owns the keyboard and raw mouse for this run.
+pub fn activate_truekeys() {
+    TRUEKEYS_ACTIVE.store(true, Ordering::Release);
+}
+
+pub fn truekeys_active() -> bool {
+    TRUEKEYS_ACTIVE.load(Ordering::Acquire)
+}
+
 pub fn mnk_enabled() -> bool {
+    if truekeys_active() {
+        return false;
+    }
     if controls_mode() == ControlsMode::Pad {
         return false;
     }

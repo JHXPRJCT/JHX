@@ -14,12 +14,9 @@ partial class JHX{
  static string OnlineRoot(string sha)=>@"missions\online-"+sha.Substring(0,24);
  static bool OnlinePoint(PointSave p)=>p.dir.StartsWith(@"missions\online-",StringComparison.OrdinalIgnoreCase);
  static readonly int available=sources.SelectMany(x=>x[2].Split(',')).Distinct().Count();
- List<PointSave> onlineCache;
- List<PointSave> OnlineList(){
-  if(onlineCache==null)onlineCache=sources.SelectMany(x=>x[2].Split(',')).Distinct()
-    .SelectMany(h=>ScanPoints(OnlineRoot(h),T("Topluluk","Community"))).ToList();
-  foreach(var p in onlineCache)p.source=T("Topluluk","Community");
-  return onlineCache;
+ static List<PointSave> OnlineList(bool english){
+  return sources.SelectMany(x=>x[2].Split(',')).Distinct()
+    .SelectMany(h=>ScanPoints(OnlineRoot(h),english?"Community":"Topluluk")).ToList();
  }
  static string[] SyncOnline(Action<int> report,string testFolder=null){
   Local("missions");Directory.CreateDirectory(P("missions"));
@@ -63,8 +60,8 @@ partial class JHX{
     var failed=await Task.Run(()=>SyncOnline(progress.Report));
     if(failed.Length!=0)Error(new IOException(T("Bazı paketler alınamadı. Tekrar deneyebilirsin.\n","Some packs failed. Try again.\n")+failed[0]));
    }
-   onlineCache=null;pagePoints=null;
-   if(OnlineList().Count>0){storyTab=7;offset=0;wanted="";currentPoint=null;imports="";}
+   if(!ready)InvalidateLibrary();
+   storyTab=7;offset=0;wanted="";currentPoint=null;imports="";
   }catch(Exception ex){IsEnabled=true;Error(ex);}
   finally{IsEnabled=true;Draw();}
  }

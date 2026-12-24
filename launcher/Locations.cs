@@ -89,7 +89,7 @@ partial class JHX {
    foreach(string n in caches)WritableLocation(Path.Combine(cache,n));
   }
   Write(P(LocationsFile),(save??"")+"\r\n"+(cache??"")+"\r\n");
-  activeCache=cache;activeSaves=save;pagePoints=null;currentPoint=null;
+  activeCache=cache;activeSaves=save;InvalidateLibrary();currentPoint=null;
   cacheText="…";stats=new Counters();failed=false;ReadWarm();
  }
  void LocationPanel(){

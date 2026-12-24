@@ -23,6 +23,8 @@ mod run;
 mod shader;
 mod subrender;
 mod translate;
+#[cfg(windows)]
+mod truekeys;
 mod vehfree;
 mod weather;
 mod ziplogs;

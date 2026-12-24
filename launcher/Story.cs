@@ -26,14 +26,14 @@ partial class JHX {
  static readonly Story[] ExtraStory=new[]{"Behind on Payments","Building a Life","Play Nurse","The End of the Road","Twist Wrist, Smash, Grab"}.Select((name,i)=>new Story{id="X"+i,title=name,order=999}).ToArray();
  static readonly Dictionary<string,Story> StoryLookup=StoryList.Concat(ExtraStory).ToDictionary(x=>StoryKey(x.title));
  static Story MatchStory(string title){Story m;return StoryLookup.TryGetValue(StoryKey(title),out m)?m:null;}
- static Story ForSave(PointSave p)=>p.startId==null?MatchStory(p.name):StoryList.FirstOrDefault(x=>x.id==p.startId);
+ static Story ForSave(PointSave p)=>p.indexed?p.mission:p.startId==null?MatchStory(p.name):StoryList.FirstOrDefault(x=>x.id==p.startId);
  string marking;
  void Pin(PointSave p,Story m){
   Idle();currentPoint=CopyPoint(p,@"missions\start-"+m.id.Replace(".","-")+"-"+Stamp);marking=null;FocusImport();
  }
  static Border Shot(Story m){
   var tile=new Border{Height=99,CornerRadius=new CornerRadius(7),Background=C("#30344B")};
-  if(m==null){tile.Child=Txt("  JHX    /    ASAV",17,violet,true);return tile;}
+  if(m==null||m.id.StartsWith("X")){tile.Child=Txt("  JHX    /    ASAV",17,violet,true);return tile;}
   using(var stream=typeof(JHX).Assembly.GetManifestResourceStream("shot"+m.id+".image")){
    var photo=new BitmapImage();photo.BeginInit();photo.CacheOption=BitmapCacheOption.OnLoad;photo.StreamSource=stream;photo.EndInit();photo.Freeze();
    tile.Background=new ImageBrush(photo){Stretch=Stretch.UniformToFill};
@@ -45,12 +45,12 @@ partial class JHX {
  bool InBatch(PointSave p)=>lastBatch.Any(root=>p.dir.StartsWith(root,StringComparison.OrdinalIgnoreCase));
  void Recent(IEnumerable<string> paths){
   lastBatch=paths.Select(path=>path.Substring(0,path.IndexOf(StoryRoot,StringComparison.OrdinalIgnoreCase))).Distinct().ToArray();
-  storyTab=6;wanted="";offset=Math.Max(0,Points().Where(InBatch).ToList().FindIndex(x=>x.dir==currentPoint)/3);
+  storyTab=6;wanted="";InvalidateLibrary(true);
  }
  string wanted="";
  PointSave chosen;
  void PlaySelected(){
-  if(page==13&&chosen!=null)StartSession(chosen);else Launch();
+  if(page==13){if(chosen!=null&&pagePoints!=null)StartSession(chosen);return;}Launch();
  }
  void Library(List<PointSave> points,TextBox search){
   chosen=points.Find(p=>p.dir==currentPoint)??points.FirstOrDefault();
@@ -78,7 +78,7 @@ partial class JHX {
   if(storyTab==7){
    var jump=Select(groups.Select(g=>g.Key+"  ·  "+g.Count()).ToArray(),Array.FindIndex(groups,g=>g.Key==chosen?.name),i=>{currentPoint=groups[i].First().dir;offset=i/3;Draw();});jump.Width=270;
    Add(Row(Line(pick,jump),pager));
-  }else Add(Row(Line(pick,Btn(T("Yenile","Refresh"),()=>{onlineCache=null;Draw();}),Txt(T("91 ana görev","91 story missions"),13,sub)),pager));
+  }else Add(Row(Line(pick,Btn(T("Yenile","Refresh"),()=>{InvalidateLibrary(true);Draw();}),Txt(T("91 ana görev","91 story missions"),13,sub)),pager));
   var grid=new System.Windows.Controls.Primitives.UniformGrid{Columns=3,Rows=1};
   foreach(var entry in entries.Skip(offset*3).Take(3)){
    var m=entry.m;var p=entry.p;
@@ -108,7 +108,7 @@ partial class JHX {
    }else{
    var detail=Txt(selected.Label,14,mint,true);detail.ToolTip=selected.Label;
    Add(Row(detail,Line(Btn(T("Arşive kopyala","Keep a copy"),()=>{
-    Idle();currentPoint=CopyPoint(selected,@"missions\"+Stamp);storyTab=0;offset=Points().Where(p=>!OnlinePoint(p)).ToList().FindIndex(p=>p.dir==currentPoint)/3;Draw();
+    Idle();currentPoint=CopyPoint(selected,@"missions\"+Stamp);FocusImport();Draw();
    }),Btn(T("Bu kayıttan başlat","Play from save"),()=>StartSession(selected),violet,bg))));
    if(marking==selected.dir){
     int index=Math.Min(StoryList.Length-1,ForSave(selected)?.order??0);
@@ -124,6 +124,6 @@ partial class JHX {
   Note(T("Her kart bir kayıt anını açar. Ad son biten görevi gösterebilir. Tekrar için görevden önceki kaydı seç. Ana ilerlemen ayrı kalır.","Each save opens its stored point. The title may be the last completed mission. Pick an earlier save to replay it. Main progress stays separate."));
  }
  void FocusImport(){
-  wanted="";storyTab=0;offset=Math.Max(0,Points().Where(p=>!OnlinePoint(p)).ToList().FindIndex(x=>x.dir==currentPoint)/3);
+  wanted="";storyTab=0;InvalidateLibrary(true);
  }
 }
