@@ -20,7 +20,7 @@ using IO=System.IO.Path;
 using Microsoft.Win32;
 [assembly:AssemblyTitle("JHXlauncher")]
 [assembly:AssemblyProduct("JHX")]
-[assembly:AssemblyVersion("1.3.7.0")]
+[assembly:AssemblyVersion("1.3.8.0")]
 partial class JHX:Window {
  const string ink="#F6F6FF",sub="#B0B1C6",violet="#CCAAFF",mint="#72EDC7",card="#1C1D29",bg="#12131D";
  StackPanel body;TextBlock status;Button play;
@@ -39,7 +39,8 @@ partial class JHX:Window {
  }
  void Guard(Action a){try{a();}catch(Exception e){Error(e);}}
  void Error(Exception e)=>MessageBox.Show(this,e.Message,"JHXlauncher",MessageBoxButton.OK,MessageBoxImage.Warning);
- string[] Slots=>new[]{T("JHX  ·  Orijinal","JHX  ·  Original"),T("Şehir  ·  Native","City  ·  Native"),T("Native  ·  1080p","Native  ·  1080p"),T("Minimum","Minimum"),T("Maksimum","Maximum"),T("Otomatik  ·  Önerilen","Auto  ·  Recommended"),T("4 GB  ·  Net harita","4 GB  ·  Clear world"),T("Laptop  ·  4–8 GB","Laptop  ·  4–8 GB")};
+ const int QualityS=8;
+ string[] Slots=>new[]{T("JHX  ·  Orijinal","JHX  ·  Original"),T("Şehir  ·  Native","City  ·  Native"),T("Native  ·  1080p","Native  ·  1080p"),T("Minimum","Minimum"),T("Maksimum","Maximum"),T("Otomatik  ·  Önerilen","Auto  ·  Recommended"),T("4 GB  ·  Net harita","4 GB  ·  Clear world"),T("Laptop  ·  4–8 GB","Laptop  ·  4–8 GB"),T("Series S · DLSS Kalite","Series S · DLSS Quality")};
  static bool LightKey(string key)=>key=="lighting_quality"||key=="global_illumination_quality";
  bool GuardLocalShadows()=>v["localShadowGuard"]=="1"&&v["rt_local_shadows"]=="medium";
  string EffectiveQuality(string key){
@@ -47,10 +48,16 @@ partial class JHX:Window {
   string value=v[key];
   return v["nightLighting"]=="1"&&LightKey(key)&&(value=="default"||value=="low")?"medium":value;
  }
- static bool NightPreset(int index,long mb)=>index!=3&&index!=6&&(mb==0||mb>=5500);
+ static bool NightPreset(int index,long mb)=>index!=3&&index!=6&&index!=QualityS&&(mb==0||mb>=5500);
  void ResetSlot(){
   v=new Dictionary<string,string>(defaults);
   v["nightLighting"]=NightPreset(slot,vram)?"1":"0";
+  if(slot==QualityS){
+   v["FRAME_RATE"]="40";
+   v["lighting_quality"]=v["global_illumination_quality"]="medium";
+   v["JHX_DYNAMIC"]="1";
+   return;
+  }
   if(slot==0)return;
   if(slot==7){MobilePreset();return;}
   if(ClearProfile){ClearWorld();return;}
@@ -185,7 +192,8 @@ partial class JHX:Window {
    Add(Box(Row(suggestion,Btn(T("Dil Merkezi","Language Center")+"  →",()=>{page=14;Draw();})),card,12));
   }
   if(MeshRisk)Note(T("Bu kartta mesh shader desteği eksik olabilir. Geometri kaybı veya siyah ekran görülebilir.","This card may lack mesh shaders. Geometry may be missing or the screen may go black."));
-  if(slot==7)Note(T("Dizüstü için 936p, 1:1 ve dinamik VRAM. 60 FPS üst sınırdır. Kare üretimi kapalıdır.","Laptop defaults to 936p, native scaling and dynamic VRAM. 60 FPS is a cap. Frame generation starts off."));
+  if(slot==QualityS)Note(T("Profil varsayılanları • 720p → 1080p DLSS Kalite, dinamik VRAM, en fazla 40 FPS. Kare üretimi kapalı.","Profile defaults • 720p → 1080p DLSS Quality, dynamic VRAM, 40 FPS cap. Frame generation off."));
+  else if(slot==7)Note(T("Dizüstü için 936p, 1:1 ve dinamik VRAM. 60 FPS üst sınırdır. Kare üretimi kapalıdır.","Laptop defaults to 936p, native scaling and dynamic VRAM. 60 FPS is a cap. Frame generation starts off."));
   else if(ClearProfile)Note(T("4 GB profili karakter, aksesuar, saç ve efekt yükünü azaltır. Harita dokularını korumak için 1:1 ölçek önerilir.","The 4 GB preset reduces character, accessory, hair and effects detail. Keep 1:1 scaling for world clarity."));
   else Note(slot==5?T("Donanımına göre önerildi. Başlatırken değişiklikler bu profile kaydedilir.","Suggested for your hardware. Launch saves changes to this profile."):T("Başlatırken profil otomatik kaydedilir. Ayarlar bir sonraki açılışta uygulanır.","Launch saves your profile automatically. Changes apply on the next start."));
  }

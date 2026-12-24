@@ -20,7 +20,7 @@ partial class JHX {
  static string CultureTitle(string text)=>System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text);
  Window ProfileDialog(){
   var dlg=new Window{Title=T("Profil seç","Choose a profile"),Owner=this,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
-   Width=Math.Min(740,SystemParameters.WorkArea.Width-12),Height=Math.Min(605,SystemParameters.WorkArea.Height-12),
+   Width=Math.Min(740,SystemParameters.WorkArea.Width-12),Height=Math.Min(715,SystemParameters.WorkArea.Height-12),
    WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,Background=C(bg),FontFamily=FontFamily,Resources=Resources};
   var wrap=new DockPanel{Margin=new Thickness(22,18,22,20)};
   var shell=Box(wrap,bg,0,0);shell.BorderThickness=new Thickness(1);shell.BorderBrush=C("#484552");dlg.Content=shell;
@@ -40,6 +40,10 @@ partial class JHX {
    var detail=Txt(ProfileSummary(i),13,current?"#F3D7E6":"#C2C4D8");
    detail.LineHeight=20;detail.Margin=M(0,6,0,0);
    var key=Btn("",()=>{dlg.Tag=index;dlg.DialogResult=true;},current?"#392236":"#202230");
+   if(index==QualityS&&!CanUseDLSS){
+    key.IsEnabled=false;
+    detail.Text=T("GeForce RTX gerekli","Requires GeForce RTX");
+   }
    var border=Box(Stack(headingRow,detail),current?"#392236":"#202230",13,10);
    border.BorderThickness=new Thickness(1.5);border.BorderBrush=C(current?"#FF73AC":"#37394C");
    key.Content=border;key.Margin=new Thickness(4);key.Padding=new Thickness(0);key.HorizontalContentAlignment=HorizontalAlignment.Stretch;

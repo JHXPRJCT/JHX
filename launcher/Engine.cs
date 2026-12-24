@@ -58,6 +58,7 @@ partial class JHX {
   var meta=Read(P("JHX.cfg")).Split('|');SetUiMode(meta[0]);detailedHome=meta.Length>2&&meta[2]=="detail";
   slot=5;if(meta.Length>1)int.TryParse(meta[1],out slot);
   if(slot<0||slot>=Slots.Length)slot=0;
+  if(slot==QualityS&&!CanUseDLSS)slot=5;
   LoadProfile();
  }
  void Meta()=>Write(P("JHX.cfg"),uiMode+"|"+slot+(detailedHome?"|detail":""));
@@ -151,7 +152,7 @@ partial class JHX {
   using(var p=new Process{StartInfo=info}){
     w.AutoFlush=true;bool lost=false,hung=false;
     var plan=info.EnvironmentVariables;
-    w.WriteLine("JHX 1.3.7 mode="+plan["JHX_MODE"]);
+    w.WriteLine("JHX 1.3.8 mode="+plan["JHX_MODE"]);
     DataReceivedEventHandler record=(s,e)=>{if(e.Data!=null)lock(w){if(SessionSignals.Lost(e.Data)){lost=true;hung|=SessionSignals.Hung(e.Data);}w.WriteLine(e.Data);observe?.Invoke(e.Data);}};
     p.OutputDataReceived+=record;p.ErrorDataReceived+=record;p.Start();p.BeginOutputReadLine();p.BeginErrorReadLine();p.WaitForExit();
     uint code=unchecked((uint)p.ExitCode);

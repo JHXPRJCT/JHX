@@ -101,13 +101,34 @@ partial class JHX {
    }
    en=wasEnglish;
   }
-  dirty=wasDirty;summary.Add("8 profile cards x TR/EN, active edits preserved");
+  dirty=wasDirty;summary.Add(Slots.Length+" profile cards x TR/EN, active edits preserved");
   if(Environment.GetEnvironmentVariable("JHX_TEST_13")=="1"){
    VerifyQuick(summary);TestRelease(summary);
    TestDlc(summary);
+   {
+    var savedGpu=gpu;var savedMb=vram;var oldIndex=slot;var oldValues=v;
+    try{
+     gpu="NVIDIA GeForce RTX 3070";vram=8192;
+     slot=0;string previous=Read(Profile);
+     slot=QualityS;ResetSlot();Save();LoadProfile();
+     var planS=Plan();var flagsS=planS.EnvironmentVariables;
+     Assert(CanUseDLSS&&Profile==P("JHX-9.ini")&&Read(P("JHX-1.ini"))==previous,"separate RTX profile");
+     Assert(planS.Arguments.EndsWith("--console series-s --execute --stream-budget 3500")&&
+      flagsS["LARP_UPSCALER"]=="dlss"&&flagsS["LARP_UPSCALER_SCALE"]=="quality"&&flagsS["LARP_RESOLUTION"]=="1920x1080"&&
+      flagsS["LARP_DISPLAY_MODE"]=="borderless"&&flagsS["LARP_FRAME_RATE"]=="40"&&flagsS["LARP_SHARPENING"]=="0.3"&&
+      flagsS["LARP_REFLEX"]=="boost"&&flagsS["LARP_MFG_UNLOCKER"]=="0"&&flagsS["LARP_OWNED"]==null&&
+      v["frame_generation"]=="off"&&v["frame_generator"]=="default"&&v["input"]=="auto","Quality S graphics");
+     var memS=Choose(8192,false);
+     Assert(memS.mips==160&&memS.floor==64&&flagsS["LARP_JHX_DYNAMIC"]=="1"&&flagsS["LARP_JHX_ATLAS"]=="1"&&
+      Plan(true).EnvironmentVariables["LARP_JHX_DYNAMIC"]==null,"Quality S memory");
+     Assert(v["TEXTURE_DETAIL"]=="default"&&v["nightLighting"]=="0"&&v["lighting_quality"]=="medium"&&
+      v["global_illumination_quality"]=="medium"&&v["localShadowGuard"]=="1"&&v["lod_scale"]=="default","Quality S detail");
+     summary.Add("Series S DLSS Quality, RTX 3070 simulation, memory limits, preload and separate profile OK");
+    }finally{gpu=savedGpu;vram=savedMb;slot=oldIndex;v=oldValues;Meta();}
+   }
    int firstSlot=slot;
    Assert(slot==5&&Plan().EnvironmentVariables["LARP_SHARPENING"]=="0.3","first launch");
-   foreach(var index in Enumerable.Range(0,8)){
+   foreach(var index in Enumerable.Range(0,Slots.Length)){
     slot=index;ResetSlot();
     string expectedSharp=v["UPSCALER"]=="off"?"off":"0.3";
     Assert(Plan().EnvironmentVariables["LARP_SHARPENING"]==expectedSharp,"preset "+index);
@@ -190,7 +211,7 @@ partial class JHX {
      v[a[0]]=prev;
     }
     int priorSlot=slot;int tested=0;
-    foreach(int profile in Enumerable.Range(0,8)){
+    foreach(int profile in Enumerable.Range(0,Slots.Length)){
      slot=profile;ResetSlot();v["rt_local_shadows"]="medium";
      foreach(var model in new[]{"AMD Radeon RX 6600","NVIDIA RTX 3070"})
      foreach(var engine in new[]{"off","fsr","dlss"})

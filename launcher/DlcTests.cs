@@ -12,7 +12,7 @@ partial class JHX {
   try{
    var names=typeof(JHX).Assembly.GetManifestResourceNames();
    Check(names.Contains("beach.png")&&!names.Contains("cover.jpg")&&!names.Contains("sunset.png"),"single cover");
-   for(slot=0;slot<8;slot++){
+   for(slot=0;slot<Slots.Length;slot++){
     ResetSlot();
     var before=Plan();var prep=Plan(true);
     Check(before.FileName==P(@"bin\JHX.exe")&&prep.FileName==before.FileName,"one executable");
@@ -37,7 +37,7 @@ partial class JHX {
     results.Add("Local XeSS SHA-256 match and upscaler request OK");
    }
    File.Delete(Profile);
-   results.Add("Single cover, 8 profiles with original engine selection, reloading, 3500 MB, no city overrides, missing XeSS and undo OK");
+   results.Add("Single cover, "+Slots.Length+" profiles with original engine selection, reloading, 3500 MB, no city overrides, missing XeSS and undo OK");
   }finally{v=oldV;slot=oldSlot;dirty=wasDirty;dir=oldDir;}
   VerifyPhotos(results);
   int oldpage=page;bool olden=en;

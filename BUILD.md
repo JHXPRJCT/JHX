@@ -1,4 +1,4 @@
-# JHX 1.3.7 · Windows x64
+# JHX 1.3.8 · Windows x64
 Includes Atlas Package (Atlas, Mid-Layer, Loom) — GPL-3.0-or-later. See LICENSE and notices.
 
 ## Build / Derleme
@@ -47,3 +47,13 @@ Keep the v1.3.6 shader set. Replace the engine and launcher. Run the streaming t
     cargo test --locked --profile dist -p larp-gpu --lib pager:: -- --test-threads=1
 
 v1.3.6 shader dosyalarını koruyun. Motoru ve başlatıcıyı yenileyin. Yukarıdaki testleri engine klasöründe çalıştırın.
+
+## JHX v1.3.8
+
+Keep the v1.3.7 engine, shaders and runtime. Rebuild only the launcher. Use separate, fresh destinations for tests and production.
+
+    $env:JHX_TEST_13="1"
+    pwsh -NoProfile -File launcher/build.ps1 -Test -Dest "$PWD/test-138"
+    pwsh -NoProfile -File launcher/build.ps1 -Dest "$PWD/out-138"
+
+v1.3.7 motorunu, shader dosyalarını ve çalışma zamanı bileşenlerini koruyun. İki pakette de yalnız JHX/JHXlauncher.exe dosyasını üretim derlemesiyle değiştirin.

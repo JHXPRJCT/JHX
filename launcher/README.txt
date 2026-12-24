@@ -1,4 +1,8 @@
-JHXlauncher v1.3.1   /   JHX   /   Windows x64
+JHXlauncher v1.3.8   /   JHX   /   Windows x64
+
+v1.3.8 · Profil 09 / Profile 09
+Series S · DLSS Kalite (RTX) — 720p → 1080p, 40 FPS sınırı, dinamik VRAM, kare üretimi kapalı.
+Series S · DLSS Quality (RTX) — 720p → 1080p, 40 FPS cap, dynamic VRAM, frame generation off.
 
 v1.2 · Gece aydınlatması ve karakter pozları
 Grafik → Gece ışık titremesi → Azalt (deneysel). Yeni profillerde 6 GB ve üzeri kartlarda açık. Minimum ve 4 GB profilinde kapalı. Açıldığında aydınlatma ve küresel aydınlatmada Düşük ve Varsayılan için Orta uygulanır. Yüksek ve Ultra korunur. GPU yükü artabilir. Kapatınca profil değerleri geri gelir. Değişiklikten sonra oyunu yeniden başlatın.

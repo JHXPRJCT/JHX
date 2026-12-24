@@ -58,7 +58,7 @@ partial class JHX {
   int tested=0;
   foreach(string model in new[]{"NVIDIA GeForce RTX 3070","AMD Radeon RX 6500M","NVIDIA GTX 1650","Intel Arc A750"}){
    gpu=model;
-   for(slot=0;slot<8;slot++){
+   for(slot=0;slot<Slots.Length;slot++){
     ResetSlot();
     var start=new Dictionary<string,string>(v);
     Change1080("dlss");
