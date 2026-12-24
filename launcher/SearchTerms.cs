@@ -1,6 +1,7 @@
 partial class JHX {
  static readonly (string key,string tr,string english,int page,int group)[] SearchTerms={
  ("console","Konsol","Console",1,0),
+ ("Homestead","Homestead · Ev ve garaj satın alma","Homestead · Buy homes and garages",12,0),
  ("RESOLUTION","Çıktı çözünürlüğü","Output resolution",1,0),
  ("DISPLAY_MODE","Ekran modu","Display mode",1,0),
  ("FRAME_RATE","FPS sınırı","Frame limit",1,0),

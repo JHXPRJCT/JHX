@@ -8,7 +8,11 @@
 
 [**v1.3.8 → v1.3.8.1 · Kod değişiklikleri / Compare source**](https://github.com/JHXPRJCT/JHX/compare/v1.3.8...v1.3.8.1) · [Kaynak / Source](https://github.com/JHXPRJCT/JHX/tree/v1.3.8.1) · [Derleme / Build](https://github.com/JHXPRJCT/JHX/blob/v1.3.8.1/BUILD.md)
 
-## v1.3.8.1 Hotfix · TrueKeys
+## v1.3.8.1 Hotfix · TrueKeys + Homestead
+
+**Modlar → Homestead** ile [ev ve garaj modunu](https://git.gtahub.st/seven/homestead) doğrudan geliştiriciden indirip kurun. JHX ile kurulan kopyaları güncelleyebilir veya kaldırabilirsiniz. Yaya iken **H** tuşuna basın. Satın alma sonrası elle kaydedin. Büyük araç koleksiyonu kullanıyorsanız kaldırmadan önce 38 araca inin.
+
+**Mods → Homestead** downloads the optional [homes and garages mod](https://git.gtahub.st/seven/homestead) from its developer. Update or uninstall JHX-managed copies here. Press **H** on foot and save manually after purchases. Reduce a large vehicle collection to 38 before uninstalling.
 
 **1.3.8’den geçiş için Update ZIP’ini elle kurun.** Oyun ve başlatıcı kapalıyken yedek alın ve JHX klasörlerini birleştirin. Kayıtlarınızı ve shader önbelleğini silmeyin.
 

@@ -1,4 +1,7 @@
 # JHX 1.3.8.1 Hotfix · Windows x64
+
+Homestead is downloaded only on request from the developer. No Homestead binaries or game data are bundled. To test its lifecycle, use JHX_TEST_13=1 and JHX_TEST_HOMESTEAD=1 with launcher/build.ps1 -Test and a new test directory. This uses the live Windows package and mock save files without loading the mod or game.
+
 Includes Atlas Package (Atlas, Mid-Layer, Loom) — GPL-3.0-or-later. See LICENSE and notices.
 
 The combined executable containing TrueKeys 0.6.2 is GPL-3.0-only. See notices/TrueKeys. Use [JHX-v1.3.8.1-Source.zip](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.8.1/JHX-v1.3.8.1-Source.zip) for the complete build tree. Git checkouts and automatic source archives omit three generated input graphics. For those checkouts, run the following command first with a local copy of that source package. It extracts only the three required files and checks their SHA-256 values.

@@ -1,5 +1,8 @@
 JHXlauncher v1.3.8.1 Hotfix   /   JHX   /   Windows x64
 
+Modlar → Homestead · Kur, güncelle ve kaldır. Oyun içinde yaya iken H. Kaldırmadan önce 38 araca inin.
+Mods → Homestead · Install, update and remove. Press H on foot. Reduce your collection to 38 vehicles before removal.
+
 Kontroller → Kontrol ve simgeler → Klavye ve fare · TrueKeys. Önceki düzen için Klasik seçin.
 Görev kayıtları arka planda taranır. İlk dört profilin altında Diğer profiller ile tüm yuvalara erişin.
 Controls → Input and prompts → Keyboard + mouse · TrueKeys. Select Classic for the old layout.

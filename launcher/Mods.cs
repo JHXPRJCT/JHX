@@ -72,6 +72,7 @@ partial class JHX {
  void ModsPage(){
   var info=ModInfo();bool installed=File.Exists(P(menuDll));
   Section(T("MOD YÖNETİMİ","MOD MANAGER"));
+  HomesteadCard();
   NeuralCard();
   var badge=Txt(installed?(info==null?T("Elle kuruldu","Manual install"):info[0]):T("Kurulu değil","Not installed"),14,installed?mint:sub,true);
   var title=Row(Txt("Menyoo DX12",23,ink,true),badge);

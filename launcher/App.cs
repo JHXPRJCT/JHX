@@ -92,6 +92,9 @@ partial class JHX {
   void Assert(bool b,string what){if(!b)throw new Exception(what);}
   Assert(Ready,"paths");Assert(options.Count==88,"options");
   var summary=new List<string>{Hardware};
+  if(Environment.GetEnvironmentVariable("JHX_TEST_HOMESTEAD")=="1"){
+   TestHomestead(summary);File.WriteAllLines(P("passed.txt"),summary);return;
+  }
   if(Environment.GetEnvironmentVariable("JHX_TEST_INPUT_LIBRARY")=="1"){
    TestInputLibrary(summary);File.WriteAllLines(P("passed.txt"),summary);return;
   }
