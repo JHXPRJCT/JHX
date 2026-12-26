@@ -1,4 +1,4 @@
-//! truekeys-runtime: the keyboard & mouse plug-in's code, linked into Darner, which calls
+//! truekeys-runtime: the keyboard & mouse plug-in's code, linked into JHX, which calls
 //! [`truekeys_start`] before the game's own entry runs (the boot-time UI included).
 //!
 //! - keycaps in prompts and our icon library, from start-up ([`glyphs`]);

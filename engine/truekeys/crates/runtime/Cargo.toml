@@ -1,6 +1,6 @@
 [package]
 name = "truekeys-runtime"
-description = "The keyboard & mouse plug-in's runtime, linked into Darner."
+description = "The keyboard & mouse plug-in's runtime, linked into JHX."
 version = "0.6.2"
 edition = "2021"
 license = "GPL-3.0-only"
