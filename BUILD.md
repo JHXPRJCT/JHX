@@ -8,7 +8,6 @@ The combined executable containing TrueKeys 0.6.2 is GPL-3.0-only. See notices/T
 
     pwsh -NoProfile -File Restore-InputAssets.ps1 -Archive ./JHX-v1.3.8.1-Source.zip
 
-Tam derleme için yukarıdaki Source.zip paketini kullanın. Git kopyalarında eksik üç tuş görselini aynı paketten almak için yukarıdaki komutu çalıştırın. Tam kaynak paketinde bu adım gerekmez.
 
 ## Build / Derleme
 Windows x64, Rust 1.98.1 MSVC, Visual Studio C++ tools, Windows SDK and DXC, .NET SDK and .NET Framework 4.8 reference assemblies. Run in a Visual Studio developer PowerShell session with dxc.exe on PATH. Set DXC or DXC_6_10 to the compiler path if needed.
@@ -22,7 +21,6 @@ Start with a clean copy of the v1.3.8 full package. Copy engine/target/dist/larp
 
 For the launcher tests set JHX_TEST_13=1 and run launcher/build.ps1 -Test with a fresh destination. Repeat with JHX_TEST_INPUT_LIBRARY=1 for the synthetic mission archive and keyboard routes. For input tests run cargo test --locked --profile dist -p truekeys-host -p truekeys-controls -p truekeys-runtime --lib in engine.
 
-Motoru tam pakette bin/JHX.exe olarak kullanın. Tam paketteki bin/shader-replace klasörünü koruyun. Başlatıcı çıktılarını ana klasöre kopyalayın. Çalışma zamanı DLL dosyaları tam pakettedir.
 
 
 
@@ -49,7 +47,6 @@ Only the launcher changes. Keep the v1.3.4 engine and runtime files. Build the l
     $env:JHX_TEST_13="1"
     pwsh -NoProfile -File launcher/build.ps1 -Dest "$PWD/test-launcher" -Test
 
-Bu sürümde yalnızca başlatıcı değişti. v1.3.4 motorunu ve çalışma zamanı dosyalarını koruyun. Testleri ayrı bir klasörde çalıştırın.
 
 ## JHX v1.3.7
 
@@ -57,7 +54,6 @@ Keep the v1.3.6 shader set. Replace the engine and launcher. Run the streaming t
 
     cargo test --locked --profile dist -p larp-gpu --lib pager:: -- --test-threads=1
 
-v1.3.6 shader dosyalarını koruyun. Motoru ve başlatıcıyı yenileyin. Yukarıdaki testleri engine klasöründe çalıştırın.
 
 ## JHX v1.3.8
 
@@ -66,5 +62,3 @@ Keep the v1.3.7 engine, shaders and runtime. Rebuild only the launcher. Use sepa
     $env:JHX_TEST_13="1"
     pwsh -NoProfile -File launcher/build.ps1 -Test -Dest "$PWD/test-138"
     pwsh -NoProfile -File launcher/build.ps1 -Dest "$PWD/out-138"
-
-v1.3.7 motorunu, shader dosyalarını ve çalışma zamanı bileşenlerini koruyun. İki pakette de yalnız JHX/JHXlauncher.exe dosyasını üretim derlemesiyle değiştirin.
