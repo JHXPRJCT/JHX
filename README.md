@@ -2,17 +2,6 @@
 
 ## [💬 Join JHX Community on Fluxer](https://fluxer.gg/pTC2DuSV)
 
-## Credits
-
-- **Kelvaroq** — JHX ports the host RAM safeguard from build **0091** in `host.rs` and the **0091/0099** check in `shadow.rs`. When available physical RAM is low, the latter keeps the copy in host memory instead of creating a new GPU copy.
-- **fablinoo** — Thank you for your contributions to the build community.
-- **Marvisak and the VIctory contributors**, **CNF, LarpCity and the larp contributors**, **CoinTosser (Hustler)** and **codyrainy-bit and the LarpCeption contributors** — upstream engine work, including the LarpCeption shadow atlas changes.
-- **FiveNine and the TrueKeys contributors** — keyboard and mouse support. **TrustNo1 and the Darner contributors** — TrueKeys integration and Windows compatibility work.
-- **VODKA contributors** — **rison1337** for the shoreline fix and **VGLALALA** and **Vados2343** for RDNA2 work documented by Darner.
-- **Atlas Package Contributors** — Includes Atlas Package (Atlas, Mid-Layer, Loom) — GPL-3.0-or-later
-
-[Full credits and sources](CREDITS.md)
-
 **Windows x64 · v1.3.8.1**　 [English](#english) · [Release notes](https://github.com/JHXPRJCT/JHX/releases/tag/v1.3.8.1)
 
 [**Full install**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.8.1/JHX-v1.3.8.1-Windows-x64.zip) · [**Update**](https://github.com/JHXPRJCT/JHX/releases/download/v1.3.8.1/JHX-v1.3.8.1-Update.zip)
