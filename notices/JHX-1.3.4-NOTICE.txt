@@ -1,0 +1,2 @@
+JHX v1.3.4 • 2026-12-16
+Launcher and engine changes for offline add-on selection. Two explicit IDs supported. Both are off by default. No add-on assets included. Existing Mods page and shaders unchanged. Updated launcher artwork and cover selector. Changed navigation, settings search, device loss reporting and RT shadow handling. Added on-demand square SDR screenshots and explicit export of embedded phone JPEG files outside the phone gallery.

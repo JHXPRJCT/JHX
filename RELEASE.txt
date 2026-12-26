@@ -1,0 +1,1 @@
+JHX 1.3.9 | 2026-12-26 | Changes since 1.3.8.1 documented in README.md. Build with Build-Advanced.ps1. Original photo covers restored. Use the full release for support files. The matching update uses the same launcher under the compatible JHXlauncher.exe name.

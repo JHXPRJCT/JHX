@@ -1,0 +1,2 @@
+JHX v1.3.3 Hotfix • 2026-12-15
+Launcher changes: optional automatic fallback for Medium local RT shadows in the NVIDIA Series X 4K DLSS Performance profile. Bilingual startup and idle update notifications. GitHub updates now use JHXPRJCT/JHX. Engine and shader binaries unchanged from v1.3.2.

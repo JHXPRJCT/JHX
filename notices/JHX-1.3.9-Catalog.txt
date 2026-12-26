@@ -1,0 +1,34 @@
+Local preview. Mod images from their project documentation. Review image permissions before distribution.
+Homestead https://git.gtahub.st/seven/homestead/raw/branch/main/assets/properties.jpg
+hotel https://raw.githubusercontent.com/sjackp/checking-out/v0.4.1/images/cover.jpg
+taxi https://raw.githubusercontent.com/v3ry/taxi-leonida/main/media/portwatch/banner.png
+makeup https://raw.githubusercontent.com/Vausito/persistent-makeup/v1.0.0/screenshots/makeup-swimming.jpg
+flames https://raw.githubusercontent.com/dtrack2/better-exhaust-flames/v1.0/media/before-after.gif
+market https://raw.githubusercontent.com/Geovannisz/leonida-exchange/v1.3.3/docs/screens/chart.png
+world https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI/raw/branch/main/images/menu-world.png
+world https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI/raw/branch/main/images/menu-player.png
+world https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI/raw/branch/main/images/menu-main.png
+muscle https://raw.githubusercontent.com/1FalseMemory/More-Jacked/v1.0.0/docs/media/hero.jpg
+rent https://raw.githubusercontent.com/extralifemike/gta6-rent-mod/v1.0/images/app-here.jpg
+mirror https://raw.githubusercontent.com/Vausito/mirror-styles/v1.0.3/screenshots/cover.png
+wardrobe https://raw.githubusercontent.com/SirReborn/leonida-outfitters/v2.1.1/docs/images/readme/version-immersive.jpg
+voices https://raw.githubusercontent.com/ssyst3mfr/leonida-voices/v1.7.0/docs/images/banner.png
+menu https://raw.githubusercontent.com/joeplenty/menyoo-dx12/v4.3.2/docs/screenshots/ui_01_overview.png
+kerosene https://github.com/user-attachments/assets/aadce566-5bf6-4934-87b0-90f92bcfca14
+fpv https://raw.githubusercontent.com/0x-denzel/LeonidaFPV/main/docs/screenshots/gallery/leonidafpv-gta-vi-fpv-drone-mod-menu-drone-selection.jpg
+Original illustrations: nr, core.
+Site preview sources
+beach https://gta6-mods.fr/en/home-sweet-home/
+bag https://gta6-mods.fr/en/too-much-baggage-stash-bag-customization/
+chiev https://gta6-mods.fr/en/chiev-vi-story-mode-mod-menu-trainer/
+fight https://gta6-mods.fr/en/fight-club-vi/
+contract https://gta6-mods.fr/en/the-contractor-hitman-contracts-disguise-system-gta-6-mod/
+boat https://gta6-mods.fr/en/brians-boat-works-marina-boat-ownership-customizations-repair-storage/
+glove https://gta6-mods.fr/en/glove-compartment-glove-customization/
+race https://gta6-mods.fr/en/vice-city-fpv/
+pets https://gta6-mods.fr/en/tamed/
+mango https://gta6-mods.fr/en/mangomenu-gta-vi-mod-menu/
+side https://gta6-mods.fr/en/side-mission-markers/
+nmod https://gta6-mods.fr/en/nmodmenu-unofficial-single-player-mod-menu-for-grand-theft-auto-vi/
+punch https://gta6-mods.fr/en/southpaw/
+Directory metadata and installation references https://gta6-mods.fr/en/mods/

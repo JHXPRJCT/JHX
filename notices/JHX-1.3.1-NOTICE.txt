@@ -1,0 +1,6 @@
+JHX v1.3.1 · 2026-12-15
+Local light shadow atlas changes adapted from LarpCeption under GPL-3.0
+https://github.com/codyrainy-bit/LarpCeption/commit/b129ecc08dbd9b2144cc08209f8761cdb2716768
+Modified seven JHX compute shaders in engine/shaders/replace, preserving JHX wave and buffer operations.
+Adapted the two translated writers in engine/crates/larp-shader/src/emit/by_hash/code.rs and the shadow_atlas regression tests.
+See LarpCeption-LICENSE.txt and the full source distribution.
