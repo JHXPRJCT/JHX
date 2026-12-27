@@ -197,11 +197,20 @@ fn tabs(s: &State) -> Vec<Tab> {
                 .collect(),
         })
         .collect();
-    if let Some(tab) = tabs.iter_mut().find(|t| t.name == "look.tab.controls") {
-        tab.sections.push(Section {
-            title: "menu.bindings",
-            items: (0..mouse::CONTROLS.len()).map(Item::Bind).collect(),
-        });
+    if let Some(at) = tabs.iter().position(|t| t.name == "look.tab.controls") {
+        if mouse::truekeys_active() {
+            let items = (0..super::truekeys::count())
+                .map(|i| Item::Bind(mouse::CONTROLS.len() + i)).collect();
+            tabs.insert(at + 1, Tab {
+                name: "TrueKeys",
+                sections: vec![Section { title: "menu.bindings", items }],
+            });
+        } else {
+            tabs[at].sections.push(Section {
+                title: "menu.bindings",
+                items: (0..mouse::CONTROLS.len()).map(Item::Bind).collect(),
+            });
+        }
     }
     // Tested options this layout does not name: under "Other" in the first tab.
     let other: Vec<Item> = (0..s.opts.len())
@@ -300,6 +309,9 @@ pub(super) fn act_on(s: &mut State, act: u32) {
     // Reset the tab? Yes or no, nothing else.
     if s.menu.look.ask_reset {
         if act & CONFIRM != 0 {
+            if tabs[tab].name == "TrueKeys" {
+                s.menu.note = Some(super::truekeys::reset(None));
+            }
             for item in &list {
                 if let Item::Opt(o) = *item
                     && s.opts[o].env.is_none()
@@ -376,7 +388,14 @@ pub(super) fn act_on(s: &mut State, act: u32) {
                 }
             }
             Some(&Item::Bind(i)) => {
-                if act & CONFIRM != 0 { menu::begin_binding(s, i); }
+                if act & CONFIRM != 0 {
+                    menu::begin_binding(s, i);
+                    if i >= mouse::CONTROLS.len() {
+                        s.menu.note = Some(super::truekeys::hint().into());
+                    }
+                } else if act & RESET != 0 && i >= mouse::CONTROLS.len() {
+                    s.menu.note = Some(super::truekeys::reset(Some(i-mouse::CONTROLS.len())));
+                }
             }
             Some(Item::Text) => {
                 let now = TEXTS.iter().position(|t| t.0 == text_size(s).0).unwrap_or(0);
@@ -601,6 +620,10 @@ fn view(s: &State) -> View {
             }
             n += 1;
             lines.push(match *item {
+                Item::Bind(i) if i>=mouse::CONTROLS.len() => {
+                    let (label,value,_)=super::truekeys::describe(i-mouse::CONTROLS.len());
+                    Line::Row{label,value,values:Vec::new(),control:Control::Choice,dim:false,pending:false}
+                },
                 Item::Bind(i) => Line::Row {
                     label: mouse::CONTROLS[i].label.to_owned(),
                     value: mouse::format_binding(mouse::CONTROLS[i].key),
@@ -738,6 +761,10 @@ fn view(s: &State) -> View {
         }
     }
     let (help_title, help_text, options, mut notes) = match list.get(at) {
+        Some(&Item::Bind(i)) if i>=mouse::CONTROLS.len() => {
+            let (label,_,action)=super::truekeys::describe(i-mouse::CONTROLS.len());
+            (label,action,Vec::new(),vec![super::truekeys::hint().into()])
+        },
         Some(&Item::Bind(i)) => (
             mouse::CONTROLS[i].label.to_owned(),
             mouse::CONTROLS[i].about.to_owned(),
@@ -1894,6 +1921,76 @@ mod tests {
             assert_eq!(val(s,i),expected);
             assert_eq!(s.opts[i].wanted,s.opts[i].running);
         }
+    }
+
+    #[test]
+    #[ignore = "isolated F10 input process with a fresh JHX_MENU_TEST_DIR and matching LARP_ROOT"]
+    fn truekeys_f10_round_trip() {
+        let dir = std::path::PathBuf::from(std::env::var_os("JHX_MENU_TEST_DIR").unwrap());
+        assert_eq!(Some(dir.as_os_str()), std::env::var_os("LARP_ROOT").as_deref());
+        std::fs::create_dir(dir.join("TrueKeys")).unwrap();
+        let ini = dir.join("TrueKeys/truekeys.ini");
+        let stock = include_str!("../../../../truekeys/config/truekeys.ini");
+        std::fs::write(&ini,stock).unwrap();
+        let path = dir.join("fixture.ini");
+        std::fs::write(&path,"[picture]\nframe_generation = off\n").unwrap();
+        super::super::load(path);
+        mouse::activate_truekeys();
+        larp_core::i18n::set_language(Some("tr"));
+        assert!(menu::input(menu::TOGGLE,true));
+        menu::input(0,false);
+        {
+            let mut guard = super::super::state();
+            let s = guard.as_mut().unwrap();
+            let all = tabs(s);
+            let tab = all.iter().position(|x| x.name=="TrueKeys").unwrap();
+            s.menu.look.tab=tab;
+            s.menu.look.row.resize(all.len(),0);
+            s.menu.look.row[tab]=rows(&all[tab]).iter().position(|x| {
+                matches!(x,Item::Bind(i) if super::super::truekeys::describe(*i-mouse::CONTROLS.len()).2=="JUMP")
+            }).unwrap();
+            let v=view(s);
+            let (w,h,px) = paint(&v,1920,1080).unwrap();
+            let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
+            for p in px { ppm.extend_from_slice(&p[..3]); }
+            std::fs::write(dir.join("truekeys.ppm"),ppm).unwrap();
+        }
+        for (vk,expected) in [(27,"Space"),(74,"J"),(5,"Mouse4")] {
+            assert!(menu::input_with_keys(CONFIRM,true,&[13]));
+            menu::input_with_keys(0,false,&[]);
+            if vk==5 {
+                mouse::handle_window_message(std::ptr::null_mut(),0x020b,1<<16,0);
+                menu::input_with_keys(0,false,&[]);
+            } else {
+                menu::input_with_keys(0,true,&[vk]);
+            }
+            menu::input(0,false);
+            let text=std::fs::read_to_string(&ini).unwrap();
+            assert!(text.contains(&format!("{expected} = JUMP")),"key {vk}");
+            if vk==27 {assert_eq!(text,stock);}
+        }
+        menu::input(menu::TOGGLE,true);
+        menu::input(0,false);
+        assert!(!menu::is_open());
+        menu::input(menu::TOGGLE,true);
+        let count=super::super::truekeys::count();
+        assert!((0..count).any(|i| {
+            let (_,key,action)=super::super::truekeys::describe(i);
+            action=="JUMP" && key=="Mouse4"
+        }));
+        menu::input(0,false);
+        menu::input(RESET,true);
+        menu::input(0,false);
+        assert_eq!(std::fs::read_to_string(&ini).unwrap(),stock);
+        menu::input_with_keys(CONFIRM,true,&[13]);
+        menu::input(0,false);
+        menu::input_with_keys(0,true,&[74]);
+        menu::input(0,false);
+        menu::input(RESET_ALL,true);
+        menu::input(0,false);
+        menu::input(CONFIRM,true);
+        menu::input(0,false);
+        assert_eq!(std::fs::read_to_string(&ini).unwrap(),stock);
     }
 
     fn sample(ask_reset: bool) -> View {

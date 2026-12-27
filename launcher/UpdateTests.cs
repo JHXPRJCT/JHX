@@ -9,7 +9,7 @@ using Paths=System.IO.Path;
 partial class JHX {
  void TestRelease(List<string> results){
   void Check(bool ok,string label){if(!ok)throw new Exception(label);}
-  Check(InstalledVersion==new Version(1,3,9,0)&&TagVersion("v1.3.10")>InstalledVersion,"version");
+  Check(InstalledVersion==new Version(1,4,0,0)&&TagVersion("v1.4.1")>InstalledVersion,"version");
   Check(NightPreset(5,8192)&&!NightPreset(3,8192)&&!NightPreset(5,4096)&&!NightPreset(6,8192),"night defaults");
   Check(Plan().EnvironmentVariables["LARP_D3D12_DRED"]==null,"DRED opt in");
   v["diagnoseGpu"]="1";
@@ -44,16 +44,16 @@ partial class JHX {
    z.CreateEntryFromFile(Assembly.GetExecutingAssembly().Location,"JHX/"+LauncherFile);
    using(var o=new StreamWriter(z.CreateEntry("JHX/bin/JHX.exe").Open()))o.Write("new");
   }
-  var a=new MenuAsset{name="JHX-v1.3.9-Update.zip",size=new FileInfo(zip).Length,digest="sha256:"+Digest(zip),browser_download_url="https://github.com/"+RepoId+"/releases/download/v1.3.9/JHX-v1.3.9-Update.zip"};
-  var r=new MenuRelease{tag_name="v1.3.9",assets=new[]{a}};
+  var a=new MenuAsset{name="JHX-v1.4.0-Update.zip",size=new FileInfo(zip).Length,digest="sha256:"+Digest(zip),browser_download_url="https://github.com/"+RepoId+"/releases/download/v1.4.0/JHX-v1.4.0-Update.zip"};
+  var r=new MenuRelease{tag_name="v1.4.0",assets=new[]{a}};
   var prior=TagVersion("v1.3.8.1");
   Check(prior==new Version(1,3,8,1)&&prior<InstalledVersion,"hotfix order");
-  Check(AvailableTag(r,prior)=="v1.3.9"&&AvailableTag(r,InstalledVersion)==null,"newer only");
+  Check(AvailableTag(r,prior)=="v1.4.0"&&AvailableTag(r,InstalledVersion)==null,"newer only");
   r.draft=true;Check(AvailableTag(r,prior)==null,"ignore draft");r.draft=false;
   r.prerelease=true;Check(AvailableTag(r,prior)==null,"ignore pre-release");r.prerelease=false;
   var lang=en;newerTag=r.tag_name;en=false;Draw();
-  Check(upgrade.Content.ToString()=="Yeni sürüm var · v1.3.9","Turkish notice");
-  en=true;Draw();Check(upgrade.Content.ToString()=="Update available · v1.3.9","English notice");
+  Check(upgrade.Content.ToString()=="Yeni sürüm var · v1.4.0","Turkish notice");
+  en=true;Draw();Check(upgrade.Content.ToString()=="Update available · v1.4.0","English notice");
   en=lang;newerTag=null;Draw();results.Add("Release notification TR/EN, latest only OK");
   Check(SelectUpdate(r,TagVersion("v1.3"))==a&&SelectUpdate(r,InstalledVersion)==null,"release selection");
   CheckPackage(zip,a);
@@ -74,8 +74,8 @@ partial class JHX {
   stage=P("unpacked2");ExtractUpdate(zip,stage,InstalledVersion);
   bool ok=false;ReplaceRuntime(root,stage,P("backup"),()=>ok=true);
   Check(ok&&Read(host)=="new"&&Read(Paths.Combine(root,"JHX.cfg"))=="keep"&&Read(P(@"backup\bin\JHX.exe"))=="original","commit");
-  var current=Paths.Combine(root,ReleaseExe(InstalledVersion));File.Move(launcher,current);
-  var next=TagVersion("v1.3.9.1");var targetName=Paths.Combine(root,ReleaseExe(next));
+  var current=Paths.Combine(root,"JHX 1.3.9.exe");File.Move(launcher,current);
+  var next=TagVersion("v1.4.0.1");var targetName=Paths.Combine(root,ReleaseExe(next));
   var versionZip=P("versioned.zip");
   using(var z=ZipFile.Open(versionZip,ZipArchiveMode.Create))z.CreateEntryFromFile(Assembly.GetExecutingAssembly().Location,"JHX/"+ReleaseExe(InstalledVersion));
   stage=P("unpacked3");ExtractUpdate(versionZip,stage,InstalledVersion);
@@ -84,9 +84,11 @@ partial class JHX {
   Check(!File.Exists(targetName)&&Digest(current)==oldHash,"version rollback");
   stage=P("unpacked4");ExtractUpdate(zip,stage,InstalledVersion);
   InstallVersion(root,stage,P("backup4"),current,next,path=>Check(path==targetName&&File.Exists(path),"new path"));
-  Check(File.Exists(targetName)&&!File.Exists(current)&&!File.Exists(launcher),"version commit");
+  Check(File.Exists(targetName)&&!File.Exists(current)&&File.Exists(launcher),"version commit");
+  stage=P("unpacked5");ExtractUpdate(zip,stage,InstalledVersion);
+  InstallVersion(root,stage,P("backup5"),launcher,next,path=>Check(path==launcher&&File.Exists(path),"stable filename"));
   results.Add("Versioned and legacy package names, hotfix update and launch rollback OK");
-  results.Add("1.3.9 version, night presets, device loss, URL, hash, ZIP path, locked launcher rollback, backup and install OK");
+  results.Add("1.4.0 version, night presets, device loss, URL, hash, ZIP path, locked launcher rollback, backup and install OK");
   if(Environment.GetEnvironmentVariable("JHX_LIVE_RELEASE_TEST")=="1"){
    var live=Lookup<MenuRelease>(ReleaseApi);SelectUpdate(live,InstalledVersion);results.Add("Live GitHub "+live.tag_name);
   }

@@ -73,6 +73,16 @@ partial class JHX {
    progress.Value=stats.complete&&stats.unwritten==0&&total>0?100:total>0?Math.Min(100,100.0*stats.finished/total):0;
  }
  void Observe(string line){
+  if(line.Contains("JHX_WINDOW_READY")){
+   Dispatcher.BeginInvoke(new Action(ReleaseGameWindow));
+   return;
+  }
+  if(line.Contains("JHX_GAME_HWND ")){
+   var match=Regex.Match(line,@"JHX_GAME_HWND (\d+)");
+   if(match.Success&&long.TryParse(match.Groups[1].Value,out long handle))
+    Dispatcher.BeginInvoke(new Action(()=>{GameWindowReady(new IntPtr(handle));}));
+   return;
+  }
   if(!(line.Contains("JHX_PIPE ")||line.Contains("every queued one is made")||line.Contains("preload done, leaving")||line.Contains("without_a_stored_shader")||line.Contains("own in use")))return;
   Dispatcher.BeginInvoke(new Action(()=>{
    bool before=stats.pressure;stats.Feed(line);
@@ -102,6 +112,15 @@ partial class JHX {
   }
   // Keep translated shader inputs for the pipeline rebuild.
  }
+ void OpenWarmMap(){
+  if(rounds>1)OpenMap(()=>stopAfter=true);else OpenMap();
+ }
+ ProcessStartInfo WarmPass(int n){
+  pass=n;stats=new Counters();RefreshStats();
+  if(pass==rounds)vice.HideOption();
+  if(pass>1)vice.Indeterminate();
+  return MapPlan(true);
+ }
  async void Warm(bool reset){
   if(busy)return;
   if(!HasGame){Guard(Browse);return;}
@@ -109,10 +128,12 @@ partial class JHX {
    Idle();CheckLocations(true);if(!Ready)throw new IOException(T("Kurulumu kontrol et.","Check setup."));
    if(reset&&!Ask(T("JHX’in yerel pipeline önbelleği silinip yeniden hazırlansın mı? Öğrenilen liste korunur.","Clear and rebuild JHX pipeline cache? The learned list is kept.")))return;
    Save();ApplyIni(true);Directory.CreateDirectory(P("logs"));Directory.CreateDirectory(P(pipes));
-   mapDismissed=false;busy=warming=true;stopAfter=failed=false;pass=1;stats=new Counters();cleaning=reset;Draw();
+   busy=warming=true;stopAfter=failed=false;pass=1;stats=new Counters();cleaning=reset;Draw();
+   OpenWarmMap();
+   await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
    if(reset){Write(CountFile,"0");warmed=0;await Task.Run(RebuildOnly);cleaning=false;}
    for(int n=1;n<=rounds;n++){
-    pass=n;stats=new Counters();RefreshStats();var plan=Plan(true);
+    var plan=WarmPass(n);
     log=P(@"logs\warm-"+Stamp+"-"+pass+".log");string path=log;
     await Task.Run(()=>Run(plan,path,Observe));
     if(!stats.complete||stats.unwritten!=0)throw new IOException(T("Hazırlık doğrulanamadı. Günlük: ","Warm-up not confirmed. Log: ")+path);
@@ -122,7 +143,7 @@ partial class JHX {
    }
    CloseMap(stats.complete&&stats.unwritten==0&&stats.missing==0);
   }catch(Exception e){CloseMap(false);failed=true;Error(e);}
-  finally{busy=warming=cleaning=false;ReadWarm();page=8;Draw();WindowState=WindowState.Normal;}
+  finally{busy=warming=cleaning=false;ReadWarm();page=8;Draw();}
  }
  void ShaderPage(){
   var size=Txt(cacheText,14,mint,true);

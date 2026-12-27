@@ -1,7 +1,7 @@
-# JHX 1.3.9 Windows test
+# JHX 1.4.0 Windows test
 Build-Advanced.ps1 -Destination F:\path\to\new-build creates the two executables. Supply the unchanged support files and shader replacements from the full 1.3.8 test base. Keep notices with the source. Never distribute game data, translated shaders, JHX.pack, profiles or caches in the runtime package.
 
-Windows builds use the release number in launcher/JHX.cs for the launcher filename (JHX 1.3.9.exe), desktop link and engine version information. The Windows SDK resource compiler rc.exe must be on PATH. Both executables embed launcher/jhx.ico. Use launcher/build.ps1 -UpdatePackage for a legacy update archive that must contain JHX/JHXlauncher.exe.
+Windows builds use the release number in launcher/JHX.cs for the launcher filename (JHXlauncher.exe), desktop link and engine version information. The Windows SDK resource compiler rc.exe must be on PATH. Both executables embed launcher/jhx.ico. Use launcher/build.ps1 -UpdatePackage for a legacy update archive that must contain JHX/JHXlauncher.exe.
 
 Play uses one JHX.exe. No renderer selection or Resizable BAR check is needed. The renderer can stage copies when direct GPU upload is unavailable. Feature requirements for the graphics device still apply.
 

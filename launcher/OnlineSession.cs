@@ -46,7 +46,7 @@ partial class JHX {
  static PublicServer[] ReadDirectory(){
   ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
   var request=(HttpWebRequest)WebRequest.Create(OnlineSite+"/api/servers");
-  request.Timeout=request.ReadWriteTimeout=15000;request.UserAgent="JHX/1.3.9";request.AllowAutoRedirect=false;
+  request.Timeout=request.ReadWriteTimeout=15000;request.UserAgent="JHX/1.4.0";request.AllowAutoRedirect=false;
   request.AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate;
   using(var response=(HttpWebResponse)request.GetResponse())
   using(var stream=response.GetResponseStream())

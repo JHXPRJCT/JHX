@@ -2278,6 +2278,37 @@ fn should_hide_pad_cursor(message: u32, lparam: isize, foreground: bool) -> bool
 }
 
 #[cfg(windows)]
+fn truekeys_button(message: u32, wparam: usize) -> Option<u8> {
+    use windows_sys::Win32::UI::WindowsAndMessaging as wm;
+    match message {
+        wm::WM_LBUTTONDOWN => Some(1),
+        wm::WM_RBUTTONDOWN => Some(2),
+        wm::WM_MBUTTONDOWN => Some(4),
+        wm::WM_XBUTTONDOWN => match (wparam >> 16) as u16 {
+            1 => Some(5), 2 => Some(6), _ => None,
+        },
+        wm::WM_MOUSEWHEEL => match (wparam >> 16) as i16 {
+            1.. => Some(0xfe), ..=-1 => Some(0xff), _ => None,
+        },
+        _ => None,
+    }
+}
+
+#[cfg(all(test,windows))]
+#[test]
+fn truekeys_pointer_inputs() {
+    use windows_sys::Win32::UI::WindowsAndMessaging as wm;
+    assert_eq!(truekeys_button(wm::WM_LBUTTONDOWN,0),Some(1));
+    assert_eq!(truekeys_button(wm::WM_RBUTTONDOWN,0),Some(2));
+    assert_eq!(truekeys_button(wm::WM_MBUTTONDOWN,0),Some(4));
+    assert_eq!(truekeys_button(wm::WM_XBUTTONDOWN,1<<16),Some(5));
+    assert_eq!(truekeys_button(wm::WM_XBUTTONDOWN,2<<16),Some(6));
+    assert_eq!(truekeys_button(wm::WM_MOUSEWHEEL,120<<16),Some(0xfe));
+    assert_eq!(truekeys_button(wm::WM_MOUSEWHEEL,0xff88<<16),Some(0xff));
+    assert_eq!(truekeys_button(wm::WM_LBUTTONUP,0),None);
+}
+
+#[cfg(windows)]
 pub fn handle_window_message(
     hwnd: windows_sys::Win32::Foundation::HWND,
     message: u32,
@@ -2286,6 +2317,13 @@ pub fn handle_window_message(
 ) -> bool {
     use windows_sys::Win32::UI::WindowsAndMessaging as wm;
 
+    // TrueKeys disables the normal mouse backend, including its capture handlers.
+    if truekeys_active() && REBIND_CAPTURING.load(Ordering::Relaxed)
+        && let Some(vk) = truekeys_button(message, wparam)
+    {
+        REBIND_MOUSE_VK.store(vk, Ordering::Relaxed);
+        return true;
+    }
     if !mnk_enabled() {
         if CAPTURED.load(Ordering::Relaxed) {
             set_capture(hwnd, false);

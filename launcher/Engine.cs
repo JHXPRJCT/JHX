@@ -153,16 +153,16 @@ partial class JHX {
   }
   put("LPT_DYNAMIC_POP","0");return si;
  }
- static void Run(ProcessStartInfo info,string path,Action<string> observe=null,Action started=null,Action<TimeSpan> exited=null){
+ static void Run(ProcessStartInfo info,string path,Action<string> observe=null,Action started=null,Action<TimeSpan> exited=null,Action<int> processId=null){
   using(var w=new StreamWriter(path,false,new UTF8Encoding(false)))
   using(var p=new Process{StartInfo=info}){
     w.AutoFlush=true;bool lost=false,hung=false;string failure=null,shortArchive=null;
     var plan=info.EnvironmentVariables;
-    w.WriteLine("JHX 1.3.9 mode="+plan["JHX_MODE"]);
+    w.WriteLine("JHX 1.4.0 mode="+plan["JHX_MODE"]);
     DataReceivedEventHandler record=(s,e)=>{if(e.Data!=null)lock(w){
      if(shortArchive==null&&e.Data.Contains("JHX archive EOF ["))shortArchive=SessionSignals.ArchiveEof(e.Data);
      if(SessionSignals.Lost(e.Data)){lost=true;hung|=SessionSignals.Hung(e.Data);}if(e.Data.StartsWith("Error:",StringComparison.OrdinalIgnoreCase)||e.Data.StartsWith("fatal:",StringComparison.OrdinalIgnoreCase))failure=e.Data.Substring(0,Math.Min(640,e.Data.Length));w.WriteLine(e.Data);observe?.Invoke(e.Data);}};
-    p.OutputDataReceived+=record;p.ErrorDataReceived+=record;p.Start();started?.Invoke();p.BeginOutputReadLine();p.BeginErrorReadLine();p.WaitForExit();
+    p.OutputDataReceived+=record;p.ErrorDataReceived+=record;p.Start();processId?.Invoke(p.Id);started?.Invoke();p.BeginOutputReadLine();p.BeginErrorReadLine();p.WaitForExit();
     if(exited!=null){try{exited(p.ExitTime.ToUniversalTime()-p.StartTime.ToUniversalTime());}catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}}
     uint code=unchecked((uint)p.ExitCode);
     hung|=code==0x887A0006u;
@@ -229,7 +229,7 @@ partial class JHX {
  }
  async void BeginSession(PointSave point,PublicServer server){
   if(busy||launchGuard)return;
-  launchGuard=true;bool resume=false;TimeSpan elapsed=TimeSpan.Zero;
+  var returnState=WindowState;launchGuard=true;bool resume=false;TimeSpan elapsed=TimeSpan.Zero;
   try{
    if(!HasGame){Browse();if((point==null&&server==null)||!HasGame)return;}
    if(!Ready)throw new IOException(T("JHX dosyaları eksik. Kurulum sekmesini kontrol et.","Missing JHX files. Check Setup."));
@@ -240,8 +240,8 @@ partial class JHX {
    CheckLocations();
    foreach(var s in new[]{"cache","data","logs","mods"})Directory.CreateDirectory(P(s));
    ValidateFG();
-   mapDismissed=false;resume=releaseClock.IsEnabled;releaseClock.Stop();++noticeSequence;
-   StopDiskCheck();freezeScene?.Invoke();toastClock?.Stop();busy=true;launchStage=1;StartDisplay();
+   resume=releaseClock.IsEnabled;releaseClock.Stop();++noticeSequence;
+   StopDiskCheck();freezeScene?.Invoke();toastClock?.Stop();busy=true;launchStage=1;StartDisplay();OpenMap();
    await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
    if(server!=null){
     status.Text=T("Online dosyaları kontrol ediliyor…","Checking online files…");
@@ -250,7 +250,8 @@ partial class JHX {
    await PrepareDxil();
    if(EngineRunning(true))throw new IOException(T("Oyun zaten açık.","Game already running."));
    CheckLocations();
-   var start=Plan();if(v["input"]=="keys")EnsureTrueKeys();Save();
+   var start=MapPlan(false);windowReady=false;
+   if(v["input"]=="keys")EnsureTrueKeys();Save();
    if(tightBudget)TightSession(start);
    if(server!=null){
     await Task.Run(()=>PrepareOnline(server,start));
@@ -263,21 +264,21 @@ partial class JHX {
     ApplyIni();if(point!=null)PrepareReplay(point,start);else KeepHistory();
    }
    log=P(@"logs\jhx-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".log");
-   stats=new Counters();failed=false;launchStage=2;StartDisplay();
+   stats=new Counters();failed=false;launchStage=2;
    await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
    var nr=StartNr();
    var source=point==null?Saves:start.EnvironmentVariables["LARP_DATA_DIR"].Substring(Root.Length).TrimStart((char)92)+@"\7952987A\saves";
-   try{using(var watch=server==null?WatchStory(source):null){await Task.Run(()=>Run(start,log,Observe,()=>Dispatcher.BeginInvoke(new Action(()=>{if(launchStage==2){launchStage=3;SessionDisplay();WatchMap();}})),span=>elapsed=span));}}finally{StopNr(nr);if(server==null)KeepHistory(source);}
+   try{using(var watch=server==null?WatchStory(source):null){await Task.Run(()=>Run(start,log,Observe,()=>Dispatcher.BeginInvoke(new Action(()=>{if(launchStage==2){launchStage=3;if(vice==null)SessionDisplay();}})),span=>elapsed=span,id=>gamePid=id));}}finally{StopNr(nr);if(server==null)KeepHistory(source);}
    if(server!=null){playerDraft=null;CheckOnlineResult();return;}
    if(point!=null)return;
    ReadSessionSettings();
    Save();
-  }catch(Exception ex){CloseMap(false);WindowState=System.Windows.WindowState.Normal;Error(ex);}
+  }catch(Exception ex){CloseMap(false);if(!IsVisible)Show();WindowState=System.Windows.WindowState.Normal;Error(ex);}
   finally{
-   CloseMap(false);launchGuard=false;InvalidateLibrary();Spin(false);launchStage=0;
+   CloseMap(false);gamePid=0;gameWindow=IntPtr.Zero;if(!IsVisible)Show();launchGuard=false;InvalidateLibrary();Spin(false);launchStage=0;
    if(elapsed>TimeSpan.Zero)Guard(()=>RecordTime(elapsed));
    if(resume)releaseClock.Start();
-   if(busy){busy=false;WindowState=System.Windows.WindowState.Normal;Draw();Activate();}
+   if(busy){busy=false;WindowState=returnState;Draw();Activate();}
   }
  }
 }

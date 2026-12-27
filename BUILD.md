@@ -1,4 +1,4 @@
-# JHX 1.3.9 · Windows x64
+# JHX 1.4.0 · Windows x64
 See BUILD-Advanced.md for the Windows launcher and engine. License information is in LICENSE and notices/.
 
 ## Build / Derleme

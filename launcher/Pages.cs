@@ -118,7 +118,7 @@ partial class JHX {
    Add(Row(Txt("JHX Input",15,mint,true),Btn(T("Tuş ayarlarını aç","Open bindings folder"),()=>{
     Idle();EnsureTrueKeys();System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(P("TrueKeys")){UseShellExecute=true});
    })));
-   Note(T("Yaya, araç ve menü tuşları ayrı ayarlanır. Oyun kapalıyken truekeys.ini dosyasını düzenle. Eski düzen için Klasik seç.","Separate bindings for walking, vehicles and menus. Edit truekeys.ini with the game closed. Choose Classic for the previous layout."));
+   Note(T("Oyunda F10 → TrueKeys sekmesini aç. Bir satır seç, Enter’a bas ve yeni klavye veya fare tuşunu kullan. Esc ile iptal edebilirsin.","Open F10 → TrueKeys in game. Select a row, press Enter, then press a keyboard or mouse button. Esc cancels."));
   }
   Toggle("DS_TRIGGERS",T("DualSense tetikleri","DualSense triggers"));
   if(v["input"]=="auto"||v["input"]=="ps5"||v["input"]=="playstation"){

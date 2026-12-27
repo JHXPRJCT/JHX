@@ -6,7 +6,7 @@ partial class JHX {
  // Run once after a successful update. Never create a new link, overwrite one, or change another installation.
  static bool RenameDesktopLink(string folder,string exe,Version next){
   string oldPath=Path.Combine(folder,"JHX "+VersionLabel+".lnk");
-  string updated=Path.Combine(folder,"JHX "+next.ToString(next.Revision>0?4:3)+".lnk");
+  string updated=Path.Combine(folder,"JHXlauncher.lnk");
   object shell=null,link=null;
   try{
    if(next<=InstalledVersion||!File.Exists(oldPath)||File.Exists(updated)||(File.GetAttributes(oldPath)&FileAttributes.ReparsePoint)!=0)return false;

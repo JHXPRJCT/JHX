@@ -53,11 +53,14 @@ partial class JHX {
   if(!found.Contains(LauncherFile)||AssemblyName.GetAssemblyName(Paths.Combine(folder,LauncherFile)).Version!=expected)
     throw new InvalidDataException("JHXlauncher / version");
  }
- static string ReleaseExe(Version v)=>"JHX "+v.ToString(v.Revision>0?4:3)+".exe";
+ static string ReleaseExe(Version v)=>LauncherFile;
  // A ZIP may still use the legacy name for older clients. Keep the current
  // filename until the staged payload is validated, then rename before launch.
  static void InstallVersion(string root,string stage,string backup,string current,Version next,Action<string> launch){
   string updated=Paths.Combine(root,ReleaseExe(next));
+  if(String.Equals(current,updated,StringComparison.OrdinalIgnoreCase)){
+   ReplaceRuntime(root,stage,backup,()=>launch(current),LauncherFile);return;
+  }
   if(File.Exists(updated)||Directory.Exists(updated))throw new IOException(updated);
   ReplaceRuntime(root,stage,backup,()=>{
    File.Move(current,updated);

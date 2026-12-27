@@ -11,6 +11,19 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 partial class JHX {
  [System.Runtime.InteropServices.DllImport("user32.dll",EntryPoint="SendMessageW")] static extern IntPtr CaptionMessage(IntPtr hwnd,int message,IntPtr param,IntPtr position);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool PostMessageW(IntPtr hwnd,uint msg,IntPtr w,IntPtr lParam);
+ static int MockShaderHost(){
+  using(var form=new System.Windows.Forms.Form()){
+   form.ClientSize=new System.Drawing.Size(960,540);
+   form.FormClosed+=(s,e)=>System.Windows.Forms.Application.ExitThread();
+   var timer=new System.Windows.Forms.Timer{Interval=30000};
+   timer.Tick+=(s,e)=>form.Close();timer.Start();
+   File.WriteAllText(P("mock-window.txt"),form.Handle.ToInt64().ToString());
+   System.Windows.Forms.Application.Run();
+   timer.Dispose();
+   return 0;
+  }
+ }
  void TestMotion(List<string> report){
   void Check(bool state,string what){if(!state)throw new Exception(what);}
   void Capture(FrameworkElement el,string name,int w,int h){
@@ -103,12 +116,12 @@ partial class JHX {
   var link=shell.GetType().InvokeMember("CreateShortcut",System.Reflection.BindingFlags.InvokeMethod,null,shell,new object[]{path});
   link.GetType().InvokeMember("TargetPath",System.Reflection.BindingFlags.SetProperty,null,link,new object[]{app});
   link.GetType().InvokeMember("Save",System.Reflection.BindingFlags.InvokeMethod,null,link,null);
-  Check(Title==DisplayName&&DisplayName=="JHX "+VersionLabel,"version title");
-  var next=new Version(1,3,9,1);
-  var nextExe=P(ReleaseExe(next));File.Copy(app,nextExe);
+  Check(Title==DisplayName&&DisplayName=="JHXlauncher","version title");
+  var next=new Version(1,4,0,1);
+  var nextExe=P(ReleaseExe(next));Check(app==nextExe,"stable launcher filename");
   Check(!RenameDesktopLink(folder,P("different.exe"),next)&&File.Exists(path),"preserve other install");
-  Check(RenameDesktopLink(folder,app,next)&&File.Exists(Path.Combine(folder,"JHX 1.3.9.1.lnk")),"rename shortcut");
-  var renamed=shell.GetType().InvokeMember("CreateShortcut",System.Reflection.BindingFlags.InvokeMethod,null,shell,new object[]{Path.Combine(folder,"JHX 1.3.9.1.lnk")});
+  Check(RenameDesktopLink(folder,app,next)&&File.Exists(Path.Combine(folder,"JHXlauncher.lnk")),"rename shortcut");
+  var renamed=shell.GetType().InvokeMember("CreateShortcut",System.Reflection.BindingFlags.InvokeMethod,null,shell,new object[]{Path.Combine(folder,"JHXlauncher.lnk")});
   string ReadLink(string key)=>(string)renamed.GetType().InvokeMember(key,System.Reflection.BindingFlags.GetProperty,null,renamed,null);
   Check(ReadLink("TargetPath")==nextExe&&ReadLink("IconLocation").Replace(", ",",")==nextExe+",0","versioned link target and icon");
   report.Add("Desktop version link, hotfix target, icon, window title and independent install OK");
@@ -121,13 +134,86 @@ partial class JHX {
   Check(testLaunchCount==1&&testLaunchServer==null,"direct play");
   busy=true;launchStage=1;StartDisplay();Check(!play.IsEnabled&&!MotionAllowed,"blocked");
   var same=play;StartSession(null);Check(same==play,"double");
-  launchStage=2;StartDisplay();Check(!play.IsEnabled,"start");
-  launchStage=3;SessionDisplay();Check(WindowState==WindowState.Minimized&&spinner==null&&freezeScene==null,"suspend");
-  stats=new Counters();Observe("JHX_PIPE 1 0 0 0 0");Pump(60);Check(vice==null,"skip");
+  ShowInTaskbar=true;var normalBounds=RestoreBounds;
+  OpenMap();Pump(200);
+  var firstMap=vice;
+  var monitor=System.Windows.Forms.Screen.FromHandle(hwnd).Bounds;
+  Check(firstMap!=null&&Content==firstMap&&GetClientRect(hwnd,out var client)&&client.right==monitor.Width&&client.bottom==monitor.Height,"fullscreen launcher");
+  Check(Math.Abs(firstMap.ActualWidth-ActualWidth)<1&&Math.Abs(firstMap.ActualHeight-ActualHeight)<1,"map fills launcher");
+  var feed=new ArchiveFeed(this);feed.ReadLine("JHX_PREP archive 4 8");feed.End();Pump(350);
+  Check(firstMap.Displayed==.5,"archive progress");
+  firstMap.Indeterminate();launchStage=2;stats=new Counters();launchStage=3;
+  Observe("JHX_PIPE 1 0 0 0 0");Pump(60);Check(vice==firstMap&&Content==firstMap,"same view before game handle");
+  using(var mock=Process.Start(new ProcessStartInfo(app,"--mock-shader-host"){UseShellExecute=false,WindowStyle=ProcessWindowStyle.Hidden})){
+  gamePid=mock.Id;
+  var timeout=Stopwatch.StartNew();
+  while(!File.Exists(P("mock-window.txt"))&&timeout.ElapsedMilliseconds<12000)Pump(30);
+  Pump(80);
+  Observe("JHX_GAME_HWND "+File.ReadAllText(P("mock-window.txt")));Pump(50);
   Observe("JHX_PIPE 1 50 50 25 25");Pump(430);Check(vice!=null&&vice.Displayed==.5&&vice.CountText=="50 / 100","live progress");
-  var screen=vice;Observe("every queued one is made");Pump(490);Check(vice==null&&screen.Content==null&&staleMap==null,"disposed");
-  launchStage=0;busy=false;WindowState=WindowState.Normal;Draw();
+  Check(IsVisible&&!Topmost&&ShowInTaskbar&&vice==firstMap&&Content==firstMap&&OwnGameWindow()&&!IsWindowVisible(gameWindow),"only launcher visible and switchable");
+  Check(new System.Windows.Interop.WindowInteropHelper(this).Handle==hwnd&&GetClientRect(hwnd,out client)&&client.right==monitor.Width&&client.bottom==monitor.Height,"same fullscreen HWND during queue");
+  var other=new Window{Title="JHX focus test",Width=80,Height=60,Left=-12000,Top=-12000,WindowStartupLocation=WindowStartupLocation.Manual};
+  other.Show();other.Activate();Pump(200);
+  Check(other.IsActive&&!IsActive&&!Topmost,"can switch to another app");
+  WindowState=WindowState.Minimized;Pump(100);
+  Observe("JHX_PIPE 1 2282 81205 611 490");Pump(470);
+  Check(vice==firstMap&&Math.Abs(vice.Displayed-2282.0/83487)<.0001,"live log sample and no timeout");
+  Observe("JHX_PIPE 1 75 25 25 50");Pump(470);Check(vice.Displayed==.75,"progress");
+  Check(WindowState==WindowState.Minimized&&!IsActive&&!IsWindowVisible(gameWindow),"background loading leaves game hidden: state="+WindowState+" active="+IsActive+" game="+IsWindowVisible(gameWindow));
+  var screen=vice;Observe("JHX_WINDOW_READY");Pump(490);
+  Check(IsWindowVisible(gameWindow)&&!IsIconic(gameWindow),"game visible after background preparation");
+  Check(GetForegroundWindow()==gameWindow,"game foreground after minimized preparation");
+  Observe("every queued one is made");Pump(80);
+  Check(vice==null&&screen.Content==null&&!IsVisible&&!Topmost&&ShowInTaskbar,"handoff");
+  Check(ResizeMode==ResizeMode.CanResize&&Math.Abs(Width-normalBounds.Width)<1&&Math.Abs(Height-normalBounds.Height)<1,"restore launcher bounds");
+  Observe("JHX_PIPE 1 1 99 1 0");Pump(80);Check(vice==null,"no late reopening");
+  // Reuse the native mock to exercise the other focus path.
+  ShowWindowAsync(gameWindow,0);Pump(180);
+  Check(!IsWindowVisible(gameWindow),"reset mock window");
+  launchStage=1;windowReady=false;stats=new Counters();
+  ShowActivated=true;WindowState=WindowState.Normal;Show();OpenMap();Activate();Pump(300);other.Close();Pump(100);
+  launchStage=3;
+  Observe("JHX_GAME_HWND "+gameWindow.ToInt64());
+  Observe("JHX_PIPE 1 100 0 0 100");Pump(350);
+  Check(vice!=null&&!IsWindowVisible(gameWindow),"empty queue waits for ready signal");
+  Observe("JHX_WINDOW_READY");Pump(650);
+  Check(!IsVisible&&IsWindowVisible(gameWindow)&&!IsIconic(gameWindow),"visible game after map closes");
+  Check(GetForegroundWindow()==gameWindow,"foreground handoff");
+  report.Add("Direct game activation from normal and minimized loader, no taskbar click OK");
+  PostMessageW(gameWindow,0x10,IntPtr.Zero,IntPtr.Zero);
+  Check(mock.WaitForExit(5000),"mock exit");
+  report.Add("Fullscreen archive, same view through pipeline, Alt+Tab, background queue, hidden game until ready, restore and disposal OK");
+  }
+  launchStage=0;busy=false;WindowState=WindowState.Normal;Draw();Show();
+  WindowState=WindowState.Maximized;Pump(200);
+  busy=true;launchStage=1;OpenMap();Pump(150);CloseMap(false);Pump(150);
+  Check(vice==null&&WindowState==WindowState.Maximized&&ResizeMode==ResizeMode.CanResize,"restore after cancelled preparation");
+  WindowState=WindowState.Normal;busy=false;launchStage=0;
   Check(testLaunchCount==1,"no duplicate session while busy");
+  var oldRounds=rounds;
+  foreach(bool reset in new[]{false,true}){
+   warming=busy=true;cleaning=reset;stopAfter=false;rounds=reset?2:1;pass=1;
+   var original=Content;
+   OpenWarmMap();Pump(180);
+   var initial=vice;
+   Check(vice!=null&&Content==initial&&!Topmost&&ShowInTaskbar&&fullscreenMap,"manual map on entry");
+   Check(GetClientRect(hwnd,out client)&&client.right==monitor.Width&&client.bottom==monitor.Height,"manual fullscreen");
+   cleaning=false;
+   for(int n=1;n<=rounds;n++){
+    var warmPlan=WarmPass(n);
+    Check(warmPlan.EnvironmentVariables["JHX_DEFER_GAME_WINDOW"]=="1"&&warmPlan.EnvironmentVariables["LARP_PRELOAD"]=="1","hidden preload");
+    Observe("JHX_GAME_HWND 4655096");Observe("JHX_PIPE 1 2540 58079 2504 36");Pump(380);
+    Check(vice==initial&&Content==initial&&Math.Abs(vice.Displayed-2540.0/60619)<.0001,"one map through manual queue");
+    Observe("JHX_WINDOW_READY");Observe("every queued one is made");Observe("blobs_not_written=0 preload done, leaving");Pump(80);
+    Check(vice==initial&&Content==initial&&stats.complete,"no game after preload");
+   }
+   CloseMap(true);Pump(100);
+   Check(Content==original&&vice==null&&!fullscreenMap&&IsVisible,"manual map returns to launcher");
+   warming=busy=false;
+  }
+  rounds=oldRounds;
+  report.Add("Prepare and clear/prepare: hidden preload, same fullscreen map across passes, launcher restored OK");
   report.Add("Play opens one session directly, busy state blocks duplicate launches OK");
   bool started=false;TimeSpan elapsed=TimeSpan.Zero;
   Run(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"ping.exe"),"-n 2 127.0.0.1"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true},P("process.log"),null,()=>started=true,span=>elapsed=span);

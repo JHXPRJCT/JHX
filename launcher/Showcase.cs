@@ -79,7 +79,7 @@ partial class JHX {
   var root=new DockPanel();status=Txt(T("OYUN ÇALIŞIYOR","GAME RUNNING"),22,ink,true);
   var label=Stack(new Image{Source=Brand.Value,Width=206,Height=70},status);
   label.HorizontalAlignment=HorizontalAlignment.Center;label.VerticalAlignment=VerticalAlignment.Center;
-  root.Children.Add(label);Content=Frame(root);WindowState=WindowState.Minimized;
+  root.Children.Add(label);Content=Frame(root);Hide();
  }
  void Dashboard(){
   var tiles=new UniformGrid{Columns=3,Rows=1,Margin=M()};

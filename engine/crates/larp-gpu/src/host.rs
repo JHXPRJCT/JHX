@@ -16382,6 +16382,7 @@ impl Host {
             }
             SHOWN_IN.store(hwnd.0 as usize, Ordering::Release);
             apply_local_icon(hwnd);
+            tracing::info!("JHX_GAME_HWND {}", hwnd.0 as usize);
             // Apply startup display mode (`LARP_DISPLAY_MODE=borderless|fullscreen|windowed`)
             // asynchronously via PostMessageW to the window thread so we never deadlock the
             // Win32 message loop from the render thread (Issue #31 & Wine PR #23).
@@ -16436,7 +16437,47 @@ fn window_alive(hwnd: HWND) -> bool {
     unsafe { IsWindow(Some(hwnd)) }.as_bool()
 }
 
+// A launcher-managed game must not compete with its loading screen in Alt+Tab.
+// Remember the title's intended presentation window even while it is hidden.
+static DEFERRED_TITLE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static STARTUP_READY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn defer_game_window() -> bool {
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    *ENABLED.get_or_init(|| std::env::var("JHX_DEFER_GAME_WINDOW").as_deref() == Ok("1"))
+        && !STARTUP_READY.load(Ordering::Acquire)
+}
+
+pub fn remember_game_window(handle: usize) {
+    DEFERRED_TITLE.store(handle, Ordering::Release);
+}
+
+pub(crate) fn game_window_ready() {
+    if !defer_game_window() {
+        return;
+    }
+    STARTUP_READY.store(true, Ordering::Release);
+    tracing::info!("JHX_WINDOW_READY");
+    // The launcher normally hides itself and shows the game. Recover if it exited.
+    let _ = std::thread::Builder::new().name("jhx-window-check".into()).spawn(|| {
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        let hwnd = HWND(SHOWN_IN.load(Ordering::Acquire) as *mut _);
+        if !hwnd.0.is_null() && window_alive(hwnd) {
+            // SAFETY: the current swap chain window, shown without activating.
+            unsafe {
+                if !IsWindowVisible(hwnd).as_bool() {
+                    let _ = ShowWindowAsync(hwnd, SW_SHOWNOACTIVATE);
+                }
+            }
+        }
+    });
+}
+
 fn title_window() -> Option<HWND> {
+    let deferred = HWND(DEFERRED_TITLE.load(Ordering::Acquire) as *mut _);
+    if !deferred.0.is_null() && window_alive(deferred) {
+        return Some(deferred);
+    }
     extern "system" fn visit(hwnd: HWND, found: LPARAM) -> windows::core::BOOL {
         let mut process = 0;
         // SAFETY: a window handle from the enumeration; `found` is ours.
@@ -17588,7 +17629,8 @@ fn switch_borderless(hwnd: HWND) {
             m.bottom - m.top
         };
         // Promote to HWND_TOPMOST while active (cleared on WM_ACTIVATE WA_INACTIVE for Alt+Tab).
-        let z_after = if short { HWND_TOPMOST } else { HWND_TOP };
+        let foreground = GetForegroundWindow() == hwnd;
+        let z_after = if short && foreground { HWND_TOPMOST } else { HWND_TOP };
         let _ = SetWindowPos(
             hwnd,
             Some(z_after),
@@ -17596,7 +17638,7 @@ fn switch_borderless(hwnd: HWND) {
             m.top,
             m.right - m.left,
             borderless_h,
-            SWP_NOOWNERZORDER | SWP_FRAMECHANGED,
+            SWP_NOOWNERZORDER | SWP_FRAMECHANGED | if foreground { SWP_NOACTIVATE } else { SWP_NOACTIVATE | SWP_NOZORDER },
         );
         *WINDOWED.lock().unwrap_or_else(|e| e.into_inner()) = Some(Windowed {
             hwnd: hwnd.0 as usize,
@@ -17707,7 +17749,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
             WINDOW_EX_STYLE(0),
             CLASS,
             w!("JHX"),
-            WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+            if defer_game_window() { WS_OVERLAPPEDWINDOW } else { WS_OVERLAPPEDWINDOW | WS_VISIBLE },
             CW_USEDEFAULT,
             CW_USEDEFAULT,
             rect.right - rect.left,

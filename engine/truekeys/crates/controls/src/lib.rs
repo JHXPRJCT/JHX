@@ -21,6 +21,7 @@ extern crate truekeys_host as host;
 mod camera;
 #[cfg_attr(test, allow(dead_code))]
 mod config;
+pub use config::{Config, key_code, key_name};
 #[cfg(not(test))]
 mod devtools;
 #[cfg(not(test))]

@@ -11,7 +11,7 @@ using System.Windows.Media.Imaging;
 using System.Threading;
 partial class JHX {
  // The road climbs monotonically. A single clip reveals the pre-lit strip up to the sampled path point.
- sealed class ViceScreen:Window {
+ sealed class ViceScreen:ContentControl {
   internal const string Road="M977 861 C987 837 1011 842 1046 840 S1089 828 1109 792 L1141 736 C1165 689 1202 714 1231 695 C1263 672 1243 624 1282 590 C1300 573 1331 572 1342 546 C1355 516 1347 484 1368 454 C1389 424 1377 393 1401 362 C1425 331 1402 328 1442 297 C1457 285 1453 246 1471 216 C1488 184 1490 141 1548 130";
   readonly PathGeometry route=Geometry.Parse(Road).GetFlattenedPathGeometry(.2,ToleranceType.Absolute);
   readonly RectangleGeometry reveal=new RectangleGeometry();
@@ -35,9 +35,8 @@ partial class JHX {
   internal Point Tip=>new Point(pin.X,pin.Y);
   internal string Label=>caption.Text;
   internal ViceScreen(string tag,bool animate,Action stopPass=null){
-   lang=tag;motion=animate;Title="JHX Launcher";ShowInTaskbar=false;WindowStyle=WindowStyle.None;
-   Background=C("#050D1C");ResizeMode=ResizeMode.NoResize;ShowActivated=false;Topmost=true;
-   WindowStartupLocation=WindowStartupLocation.Manual;
+   HorizontalContentAlignment=HorizontalAlignment.Stretch;VerticalContentAlignment=VerticalAlignment.Stretch;
+   lang=tag;motion=animate;Background=C("#050D1C");
    var map=new Canvas{Width=1672,Height=941,ClipToBounds=true};
    void Put(FrameworkElement el,double x,double y,double w,double h){
     el.Width=w;el.Height=h;Canvas.SetLeft(el,x);Canvas.SetTop(el,y);map.Children.Add(el);
@@ -76,20 +75,11 @@ partial class JHX {
     dots.Text=new string('.',++tick%4);
     if(!known)Canvas.SetLeft(fill,87+Math.Abs(4-tick%8)*110);
    };
-   Closed+=(s,e)=>{frames.Stop();blink.Stop();Content=null;};
-   Loaded+=(s,e)=>{if(motion&&!closing){Fade(scene,0,1);Fade(logo,0,1);blink.Start();}};
-   PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape){Close();e.Handled=true;}};
+   Loaded+=(s,e)=>{if(motion&&!closing&&!blink.IsEnabled){Fade(scene,0,1);Fade(logo,0,1);blink.Start();}};
    Indeterminate();
   }
   static double MeasureText(UIElement e){e.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));return e.DesiredSize.Width+6;}
-  internal void OpenAt(JHX owner){
-   var monitor=System.Windows.Forms.Screen.FromHandle(new WindowInteropHelper(owner).Handle).Bounds;
-   var source=PresentationSource.FromVisual(owner);
-   var bounds=source==null?new Rect(0,0,SystemParameters.PrimaryScreenWidth,SystemParameters.PrimaryScreenHeight):
-     Rect.Transform(new Rect(monitor.X,monitor.Y,monitor.Width,monitor.Height),source.CompositionTarget.TransformFromDevice);
-   Left=bounds.Left;Top=bounds.Top;Width=bounds.Width;Height=bounds.Height;
-   Show();
-  }
+  internal void Close(){frames.Stop();blink.Stop();Content=null;}
   static void Fade(UIElement part,double a,double b,Action done=null){
    var anim=new DoubleAnimation(a,b,TimeSpan.FromMilliseconds(300)){FillBehavior=FillBehavior.Stop};
    Timeline.SetDesiredFrameRate(anim,30);part.Opacity=b;
@@ -123,6 +113,10 @@ partial class JHX {
    double ratio=Math.Min(.99,(double)count/total);
    if(known&&stage==stageName&&count==doneCount&&whole==total)return;
    bool reset=stage!=stageName;stageName=stage;doneCount=count;whole=total;
+   if(stage=="queue"){
+    if(LanguageCode(lang)=="tr")caption.Text="Ardışık düzenler yükleniyor";
+    else if(LanguageCode(lang)=="en")caption.Text="Loading pipelines";
+   }
    phase.Text=count.ToString("N0")+" / "+total.ToString("N0");
    known=true;target=ratio;from=reset?0:Displayed;
    if(!motion||from==target){frames.Stop();Paint(target);return;}
@@ -133,49 +127,111 @@ partial class JHX {
    if(closing)return;
    closing=true;blink.Stop();frames.Stop();HideOption();Paint(1);phase.Text="";dots.Text="";
    caption.Text=SystemCopy(lang,1);
-   if(motion&&IsVisible)Fade(scene,scene.Opacity,0,Close);else if(IsVisible)Close();
+   if(IsVisible)Close();
   }
  }
  ViceScreen vice;
- DispatcherTimer staleMap;
- bool mapDismissed;
- void OpenMap(Action stopPass=null){
-  if(vice!=null||mapDismissed)return;
-  try{
-   var window=new ViceScreen(WindowsTag,MotionPreference,stopPass);
-   window.Resources=Resources;
-   window.Closed+=(s,e)=>{if(vice==window){vice=null;mapDismissed=true;StopTimeout();}};
-   vice=window;Spin(false);window.OpenAt(this);
-   if(!warming&&WindowState!=WindowState.Minimized){
-    WindowState=WindowState.Minimized;ReleaseVisuals();
-    var hidden=new DockPanel();status=Txt(SystemCopy(WindowsTag,0)+"…",20,ink,true);status.HorizontalAlignment=HorizontalAlignment.Center;hidden.Children.Add(status);Content=Frame(hidden);
-   }
-  }catch(Exception ex){Debug.WriteLine(ex);CloseMap(false);mapDismissed=true;}
+ object previousContent;
+ Rect savedBounds;
+ WindowState savedState;
+ ResizeMode savedResize;
+ System.Windows.Shell.WindowChrome savedChrome;
+ bool fullscreenMap,savedTopmost,savedTaskbar,windowReady;
+ void ExpandMap(){
+  var monitor=System.Windows.Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle).Bounds;
+  var transform=PresentationSource.FromVisual(this).CompositionTarget.TransformFromDevice;
+  var bounds=Rect.Transform(new Rect(monitor.X,monitor.Y,monitor.Width,monitor.Height),transform);
+  savedState=WindowState;savedBounds=RestoreBounds;savedResize=ResizeMode;
+  savedChrome=System.Windows.Shell.WindowChrome.GetWindowChrome(this);
+  savedTopmost=Topmost;savedTaskbar=ShowInTaskbar;fullscreenMap=true;
+  WindowState=WindowState.Normal;
+  System.Windows.Shell.WindowChrome.SetWindowChrome(this,null);
+  ResizeMode=ResizeMode.NoResize;
+  Left=bounds.Left;Top=bounds.Top;Width=bounds.Width;Height=bounds.Height;Topmost=false;ShowInTaskbar=true;
  }
- void StopTimeout(){staleMap?.Stop();staleMap=null;}
- void WatchMap(){
-  if(vice==null)return;
-  if(staleMap==null){
-   staleMap=new DispatcherTimer{Interval=TimeSpan.FromSeconds(30)};
-   staleMap.Tick+=(s,e)=>{CloseMap(false);mapDismissed=true;};
-  }
-  staleMap.Stop();staleMap.Start();
+ void RestoreMapBounds(){
+  if(!fullscreenMap)return;
+  fullscreenMap=false;Topmost=savedTopmost;ShowInTaskbar=savedTaskbar;
+  ResizeMode=savedResize;
+  System.Windows.Shell.WindowChrome.SetWindowChrome(this,savedChrome);
+  Left=savedBounds.Left;Top=savedBounds.Top;Width=savedBounds.Width;Height=savedBounds.Height;
+  if(WindowState!=WindowState.Minimized)WindowState=savedState;
+ }
+ volatile int gamePid;
+ IntPtr gameWindow;
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h,out int pid);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr window,int command);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int pid);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr hwnd);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
+ const int ShowGame=5,RestoreGame=9;
+ void KeepGameHidden(){
+  if(!windowReady&&OwnGameWindow()&&IsWindowVisible(gameWindow))ShowWindowAsync(gameWindow,0);
+ }
+ bool OwnGameWindow()=>gameWindow!=IntPtr.Zero&&gamePid>0&&GetWindowThreadProcessId(gameWindow,out int pid)!=0&&pid==gamePid;
+ void GameWindowReady(IntPtr handle){
+  if(launchStage!=3||vice==null||!fullscreenMap)return;
+  gameWindow=handle;
+  if(windowReady)ReleaseGameWindow();else KeepGameHidden();
+ }
+ void ReleaseGameWindow(){
+  if(launchStage!=3||warming||vice==null||!fullscreenMap)return;
+  windowReady=true;
+  if(!OwnGameWindow())return;
+  var target=gameWindow;
+  AllowSetForegroundWindow(gamePid);
+  CloseMap(true);
+  ShowWindowAsync(target,IsIconic(target)?RestoreGame:ShowGame);
+  // The game owns its message loop. Activate once after it processes the show request.
+  var ready=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(25)};
+  var elapsed=Stopwatch.StartNew();
+  ready.Tick+=(sender,args)=>{
+   if(launchStage!=3||gameWindow!=target||!OwnGameWindow()||elapsed.ElapsedMilliseconds>2500){
+    ready.Stop();return;
+   }
+   if(!IsWindowVisible(target)||IsIconic(target))return;
+   ready.Stop();
+   if(GetForegroundWindow()!=target)SetForegroundWindow(target);
+  };
+  ready.Start();
+ }
+#if TEST
+ [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+ struct ClientArea {public int left,top,right,bottom;}
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out ClientArea area);
+#endif
+ ProcessStartInfo MapPlan(bool preload){
+  if(vice==null||Content!=vice)throw new InvalidOperationException("JHX shader map");
+  var plan=Plan(preload);
+  plan.EnvironmentVariables["JHX_DEFER_GAME_WINDOW"]="1";
+  return plan;
+ }
+ void OpenMap(Action stopPass=null){
+  if(vice!=null)return;
+  var map=new ViceScreen(WindowsTag,MotionPreference,stopPass);
+  map.Resources=Resources;
+  previousContent=Content;
+  vice=map;Spin(false);Content=map;
+  ExpandMap();
  }
  void CloseMap(bool confirmed){
-  StopTimeout();var screen=vice;vice=null;
+  var screen=vice;vice=null;
   if(screen==null)return;
-  if(confirmed)screen.Finish();else screen.Close();
+  if(confirmed)screen.Finish();screen.Close();
+  if(Content==screen){
+   if(launchStage==3&&!warming)SessionDisplay();else Content=previousContent;
+  }
+  previousContent=null;RestoreMapBounds();
  }
  void PipelineUI(string line){
-  if(stats.input&&!warming){CloseMap(true);return;}
+  if(stats.input&&!warming){ReleaseGameWindow();return;}
   if(stats.complete&&warming)return;
   if(!line.Contains("JHX_PIPE "))return;
-  if(!stats.hold){if(!warming&&stats.input)CloseMap(true);return;}
-  if(stats.waiting>0){
-   if(warming&&pass<rounds&&!stopAfter)OpenMap(()=>stopAfter=true);else OpenMap();
-  }
+  if(!stats.hold){if(!warming)ReleaseGameWindow();return;}
   if(vice==null)return;
-  WatchMap();
+  if(!warming)KeepGameHidden();
   vice.Report(stats.finished,stats.finished+stats.waiting,warming?"pass"+pass:"queue");
  }
  // Only one pending UI delivery. Producers never wait for the UI thread.

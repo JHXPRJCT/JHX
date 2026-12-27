@@ -21,6 +21,7 @@
 mod extra;
 mod file;
 mod look;
+mod truekeys;
 mod menu;
 mod share;
 

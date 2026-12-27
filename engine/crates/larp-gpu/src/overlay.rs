@@ -273,11 +273,6 @@ fn jhx_intro_cover_is_bounded() {
     assert!(!consume_cover(&count));
 }
 
-pub(crate) fn startup(made: u64, total: u64) {
-    let painter = painted::dashboard::startup(made, total);
-    put_content(Place::Top, Content::Painted(painter));
-}
-
 /// Whether a panel is to be drawn.
 pub(crate) fn shown() -> bool {
     SHOWN.load(Ordering::Acquire)
@@ -776,8 +771,8 @@ mod blend {
     use crate::host::{Host, transition};
 
     const SOURCE: &str = r#"
-#define RS "RootConstants(num32BitConstants=12, b0), SRV(t0)"
-cbuffer Set : register(b0) { uint left; uint top; uint pitch; uint linear_light; uint wide; uint high; uint pq; float paper_white; float2 inv_output; float drift; uint startup; };
+#define RS "RootConstants(num32BitConstants=8, b0), SRV(t0)"
+cbuffer Set : register(b0) { uint left; uint top; uint pitch; uint linear_light; uint wide; uint high; uint pq; float paper_white; };
 ByteAddressBuffer picture : register(t0);
 static const float PQ_M1 = 0.1593017578125, PQ_M2 = 78.84375;
 static const float PQ_C1 = 0.8359375, PQ_C2 = 18.8515625, PQ_C3 = 18.6875;
@@ -797,20 +792,6 @@ float4 shade(float4 at : SV_Position) : SV_Target {
     uint2 p = uint2(clamp(int2(at.xy) - int2(left, top), int2(0, 0), int2(wide, high) - 1));
     uint word = picture.Load(p.y * pitch + p.x * 4);
     float4 c = float4(word & 255, (word >> 8) & 255, (word >> 16) & 255, word >> 24) / 255.0;
-    [branch] if (startup != 0) {
-        float2 uv = at.xy * inv_output;
-        float2 a = (uv - float2(0.18 + drift, 0.06)) * float2(1.0, 0.82);
-        float2 b = (uv - float2(0.86 - drift, 1.05)) * float2(1.15, 0.92);
-        float u = saturate(1.0 - 1.85 * dot(a,a));
-        float v = saturate(1.0 - 2.15 * dot(b,b));
-        float3 bg = float3(0.105, 0.042, 0.215)
-            + float3(0.30, 0.125, 0.51)*u*u
-            + float3(0.46, 0.072, 0.345)*v*v;
-        float2 d = abs(uv - 0.5);
-        float glow = saturate(1.0 - 9.0 * dot(d,d));
-        bg += float3(0.096, 0.04, 0.18)*glow*glow;
-        c = float4(lerp(bg,c.rgb,c.a),1.0);
-    }
     if (linear_light != 0) {
         float3 lo = c.rgb / 12.92;
         float3 hi = pow((c.rgb + 0.055) / 1.055, 2.4);
@@ -826,7 +807,7 @@ float4 shade(float4 at : SV_Position) : SV_Target {
 "#;
 
     #[test]
-    fn jhx_startup_shader_compiles() {
+    fn jhx_overlay_shader_compiles() {
         crate::host::compile(SOURCE, s!("corner"), s!("vs_5_1")).unwrap();
         crate::host::compile(SOURCE, s!("shade"), s!("ps_5_1")).unwrap();
     }
@@ -927,7 +908,6 @@ float4 shade(float4 at : SV_Position) : SV_Target {
         pitch: u32,
         at: (u32, u32),
         size: (u32, u32),
-        startup: bool,
     ) -> bool {
         if !takes(format) || at.0 >= width || at.1 >= height {
             return false;
@@ -937,20 +917,13 @@ float4 shade(float4 at : SV_Position) : SV_Target {
         let rtv = host.rtv(0, Some(back), None);
         let linear = u32::from(format == DXGI_FORMAT_R16G16B16A16_FLOAT);
         let pq = u32::from(format == DXGI_FORMAT_R10G10B10A2_UNORM && crate::hdr::hdr_active());
-        let drift = if startup {
-            static START: OnceLock<std::time::Instant> = OnceLock::new();
-            (START.get_or_init(std::time::Instant::now).elapsed().as_secs_f32() * 0.38).sin() * 0.09
-        } else { 0.0 };
-        let words = [at.0, at.1, pitch, linear, size.0.max(1), size.1.max(1), pq, crate::hdr::paper_white().to_bits(),
-            (1.0 / width as f32).to_bits(), (1.0 / height as f32).to_bits(), drift.to_bits(), u32::from(startup)];
-        let rect = if startup {
-            RECT { left: 0, top: 0, right: width as i32, bottom: height as i32 }
-        } else { RECT {
+        let words = [at.0, at.1, pitch, linear, size.0.max(1), size.1.max(1), pq, crate::hdr::paper_white().to_bits()];
+        let rect = RECT {
             left: at.0 as i32,
             top: at.1 as i32,
             right: (at.0 + size.0).min(width) as i32,
             bottom: (at.1 + size.1).min(height) as i32,
-        }};
+        };
         // SAFETY: an open list; live resources; the pass lives as long as the process.
         unsafe {
             list.ResourceBarrier(&[transition(back, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_RENDER_TARGET)]);
@@ -1047,12 +1020,9 @@ mod copy {
         height: u32,
     ) -> Option<Vec<ID3D12Resource>> {
         let texel = texel(format)?;
-        let startup = SLOTS[Place::Top as usize].shown.load(std::sync::atomic::Ordering::Acquire)
-            && crate::pipeline::make::holding_input();
         let buffers: Vec<ID3D12Resource> = PLACES
             .iter()
             .filter(|&&place| SLOTS[place as usize].shown.load(std::sync::atomic::Ordering::Acquire))
-            .filter(|&&place| !startup || place != Place::Corner)
             .filter_map(|&place| record_one(host, list, back, format, texel, width, height, place))
             .collect();
         (!buffers.is_empty()).then_some(buffers)
@@ -1196,10 +1166,7 @@ mod copy {
             Place::Top if d.inset > 0 => ((width - f.Width) / 2, d.inset),
             _ => ((width - f.Width) / 2, (height - f.Height) / 2),
         };
-        // Only the full-screen startup painter has no top inset. The compact
-        // progress panel uses the existing scissored, straight-alpha pass.
-        let startup = place == Place::Top && d.inset == 0;
-        super::blend::draw(host, list, back, format, (width, height), buffer, f.RowPitch, at, (f.Width, f.Height), startup)
+        super::blend::draw(host, list, back, format, (width, height), buffer, f.RowPitch, at, (f.Width, f.Height))
             .then(|| buffer.clone())
     }
 

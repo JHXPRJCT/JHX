@@ -60,7 +60,7 @@ partial class JHX {
   var q=(HttpWebRequest)WebRequest.Create(m.Url);
   q.AllowAutoRedirect=false;q.Timeout=12000;q.ReadWriteTimeout=12000;
   q.AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate;
-  q.UserAgent="JHXlauncher/1.3.9";q.UseDefaultCredentials=false;
+  q.UserAgent="JHXlauncher/1.4.0";q.UseDefaultCredentials=false;
   using(var resp=(HttpWebResponse)q.GetResponse()){
    if(resp.StatusCode!=HttpStatusCode.OK||resp.ContentLength>4000000)return m.Url;
    using(var stream=resp.GetResponseStream())using(var bytes=new MemoryStream()){

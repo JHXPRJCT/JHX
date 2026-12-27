@@ -1319,6 +1319,7 @@ fn demand_only() -> bool {
 fn listed() {
     if demand_only() {
         LISTED_QUEUED.store(true, Ordering::Relaxed);
+        if !preload_asked(std::env::var("LARP_PRELOAD").ok().as_deref()) { crate::host::game_window_ready(); }
         tracing::info!("pipelines: demand-only mode active (LARP_PIPELINE_DEMAND_ONLY=1)");
         return;
     }
@@ -1569,13 +1570,9 @@ fn progress() {
             } else {
                 empty_since = None;
             }
-            if (hold || of >= SHOWN_FROM) && shown != Some((made, of, loading_cache)) {
+            if !hold && of >= SHOWN_FROM && shown != Some((made, of, loading_cache)) {
                 shown = Some((made, of, loading_cache));
-                if hold && (of > 0 || !LISTED_QUEUED.load(Ordering::Relaxed)) {
-                    crate::overlay::startup(made, of);
-                } else if !hold {
-                    crate::overlay::show_at_top(progress_panel(made, of, loading_cache));
-                }
+                crate::overlay::show_at_top(progress_panel(made, of, loading_cache));
             }
         }
     });
@@ -1847,6 +1844,8 @@ fn release_startup_workers() {
     let _guard = QUEUE.lock().unwrap_or_else(|e| e.into_inner());
     HOLD.store(false, Ordering::Relaxed);
     AVAILABLE.notify_all();
+    drop(_guard);
+    if !preload_asked(std::env::var("LARP_PRELOAD").ok().as_deref()) { crate::host::game_window_ready(); }
 }
 
 fn next(worker: usize, steady: usize) -> Option<Arc<Pending>> {

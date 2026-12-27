@@ -23,7 +23,7 @@ using Microsoft.Win32;
 [assembly:AssemblyCompany("JHX")]
 [assembly:AssemblyVersion(JHX.ReleaseNumber)]
 partial class JHX:Window {
- internal const string ReleaseNumber="1.3.9",DisplayName="JHX "+ReleaseNumber;
+ internal const string ReleaseNumber="1.4.0",DisplayName="JHXlauncher";
  const string ink="#FFFFFF",sub="#B9BBCB",violet="#C28AFF",mint="#72EDC7",card="#191B2C",bg="#0B0D17";
  StackPanel body;TextBlock status;Button play;
  static Brush C(string s)=> (Brush)new BrushConverter().ConvertFromString(s);

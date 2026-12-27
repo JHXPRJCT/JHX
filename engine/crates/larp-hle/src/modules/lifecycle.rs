@@ -151,6 +151,23 @@ pub extern "system" fn UnregisterAppConstrainedChangeNotification(registration: 
 static TITLE_PROCS: LazyLock<Mutex<HashMap<usize, isize>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
+fn deferred_style(style: u32, top_level: bool, defer: bool) -> u32 {
+    if defer && top_level && style & wm::WS_CHILD == 0 {
+        style & !wm::WS_VISIBLE
+    } else {
+        style
+    }
+}
+
+#[test]
+fn only_launcher_top_level_windows_start_hidden() {
+    let visible = wm::WS_VISIBLE | wm::WS_OVERLAPPEDWINDOW;
+    assert_eq!(deferred_style(visible, true, true), wm::WS_OVERLAPPEDWINDOW);
+    assert_eq!(deferred_style(visible, true, false), visible);
+    assert_eq!(deferred_style(visible, false, true), visible);
+    assert_eq!(deferred_style(visible | wm::WS_CHILD, true, true), visible | wm::WS_CHILD);
+}
+
 pub extern "system" fn CreateWindowExW(
     ex_style: u32,
     class: PCWSTR,
@@ -166,13 +183,17 @@ pub extern "system" fn CreateWindowExW(
     param: *const c_void,
 ) -> HWND {
     let (x, y, width, height) = fit(parent, x, y, width, height);
+    let initial = deferred_style(style, parent.is_null(), larp_gpu::defer_game_window());
     // SAFETY: the title's own arguments, forwarded (the size fitted).
     let hwnd = unsafe {
         wm::CreateWindowExW(
-            ex_style, class, name, style, x, y, width, height, parent, menu, instance, param,
+            ex_style, class, name, initial, x, y, width, height, parent, menu, instance, param,
         )
     };
     hook(hwnd);
+    if initial != style && !hwnd.is_null() {
+        larp_gpu::remember_game_window(hwnd as usize);
+    }
     hwnd
 }
 
@@ -192,13 +213,17 @@ pub extern "system" fn CreateWindowExA(
     param: *const c_void,
 ) -> HWND {
     let (x, y, width, height) = fit(parent, x, y, width, height);
+    let initial = deferred_style(style, parent.is_null(), larp_gpu::defer_game_window());
     // SAFETY: the title's own arguments, forwarded (the size fitted).
     let hwnd = unsafe {
         wm::CreateWindowExA(
-            ex_style, class, name, style, x, y, width, height, parent, menu, instance, param,
+            ex_style, class, name, initial, x, y, width, height, parent, menu, instance, param,
         )
     };
     hook(hwnd);
+    if initial != style && !hwnd.is_null() {
+        larp_gpu::remember_game_window(hwnd as usize);
+    }
     hwnd
 }
 
@@ -340,6 +365,17 @@ extern "system" fn window_proc(
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> LRESULT {
+    // A title may explicitly show its window after creating it without WS_VISIBLE.
+    if message == wm::WM_WINDOWPOSCHANGING && lparam != 0 && larp_gpu::defer_game_window() {
+        // SAFETY: Windows supplies a writable WINDOWPOS for this synchronous message.
+        unsafe {
+            let pos = &mut *(lparam as *mut wm::WINDOWPOS);
+            if pos.flags & wm::SWP_SHOWWINDOW != 0 && wm::GetParent(hwnd).is_null() {
+                pos.flags = (pos.flags & !wm::SWP_SHOWWINDOW) | wm::SWP_NOACTIVATE;
+                larp_gpu::remember_game_window(hwnd as usize);
+            }
+        }
+    }
     // A user close (close button, Alt+F4, window or taskbar menu); a
     // console title never sees one, nor a WM_CLOSE from it.
     if (message == wm::WM_SYSCOMMAND && wparam & 0xFFF0 == wm::SC_CLOSE as usize)
@@ -590,7 +626,11 @@ mod wndproc_tests {
             0,
             class_name.as_ptr().cast(),
             c"larp-test".as_ptr().cast(),
-            wm::WS_OVERLAPPEDWINDOW,
+            if larp_gpu::defer_game_window() {
+                wm::WS_OVERLAPPEDWINDOW | wm::WS_VISIBLE
+            } else {
+                wm::WS_OVERLAPPEDWINDOW
+            },
             0,
             0,
             64,
@@ -601,6 +641,15 @@ mod wndproc_tests {
             std::ptr::null(),
         );
         assert!(!hwnd.is_null(), "CreateWindowExA failed: {}", std::io::Error::last_os_error());
+
+        if larp_gpu::defer_game_window() {
+            // SAFETY: the test created this window on the current thread.
+            unsafe {
+                assert_eq!(wm::IsWindowVisible(hwnd), 0);
+                wm::ShowWindow(hwnd, wm::SW_SHOWNOACTIVATE);
+                assert_eq!(wm::IsWindowVisible(hwnd), 0, "early show must stay hidden");
+            }
+        }
 
         // Must not depend on `SetPropW(hwnd, L"larp.wndproc", ...)`.
         // SAFETY: querying property on a live HWND we own.

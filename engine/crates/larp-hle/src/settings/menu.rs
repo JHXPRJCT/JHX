@@ -335,6 +335,11 @@ pub fn input_with_keys(held: u32, anything: bool, raw_vks: &[u8]) -> bool {
             mouse::set_capturing_rebind(false);
             s.menu.rebind_swallow = true;
             s.menu.held = held;
+            if rb.control_idx >= mouse::CONTROLS.len() {
+                s.menu.note = Some(super::truekeys::assign(rb.control_idx - mouse::CONTROLS.len(), vk));
+                show(s);
+                return true;
+            }
             let meta = mouse::CONTROLS[rb.control_idx];
             if vk == 0x1B {
                 s.menu.note = Some("Rebind cancelled.".to_owned());
@@ -405,6 +410,7 @@ pub fn input_with_keys(held: u32, anything: bool, raw_vks: &[u8]) -> bool {
             close(s);
         } else {
             s.menu.open = true;
+            super::truekeys::refresh();
             super::set_menu_open(true);
             s.menu.swallow = false;
             show(s);

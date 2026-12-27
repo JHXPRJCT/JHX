@@ -64,6 +64,7 @@ partial class JHX {
    if(Read(P("JHX.id"))!="JHX-BUILD-1")throw new IOException("JHXlauncher: JHX.id gerekli / missing. Use the JHX folder.");
    foreach(string p in new[]{@"bin\JHX.exe",ini,Saves,"cache","logs","backups","mods","game-dir.txt","JHX.cfg"})Local(p);
 #if TEST
+   if(args.FirstOrDefault()=="--mock-shader-host")return MockShaderHost();
    using(var mutex=new Mutex(true,@"Local\JHXlauncher-GridSmokeTest",out bool fresh)){
 #else
    using(var mutex=new Mutex(true,@"Local\JHXlauncher-JHX",out bool fresh)){

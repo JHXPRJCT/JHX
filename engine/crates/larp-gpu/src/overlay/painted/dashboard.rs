@@ -1,5 +1,5 @@
-//! JHX startup card and detailed telemetry. Paint outside the graphics queue.
-use super::super::{Band, Painter, Panel, Tone, panels, perf};
+//! JHX detailed telemetry. Paint outside the graphics queue.
+use super::super::{Band, Panel, Tone, panels, perf};
 use super::{
     canvas::{Align, Canvas},
     shows, straight,
@@ -70,82 +70,6 @@ fn scaled(c: Canvas, scale: f32, (w, h): (u32, u32)) -> super::Strip {
     }
     Arc::new((a, b, out))
 }
-fn card(made: u64, total: u64, tr: bool) -> Canvas {
-    static BASE: OnceLock<Vec<u8>> = OnceLock::new();
-    let mut c = Canvas::new(552, 238);
-    if let Some(base) = BASE.get() {
-        c.px.copy_from_slice(base);
-    } else {
-        let brand = include_bytes!("brand.rgba");
-        for (i, p) in brand.chunks_exact(4).enumerate() {
-            let at = ((i / 356 + 18) * 552 + 98 + i % 356) * 4;
-            let a = u16::from(p[3]);
-            for k in 0..3 {
-                c.px[at + k] = ((u16::from(p[k]) * a + 127) / 255) as u8;
-            }
-            c.px[at + 3] = p[3];
-        }
-        let _ = BASE.set(c.px.clone());
-    }
-    let title = if tr {
-        "Shaderlar hazırlanıyor…"
-    } else {
-        "Preparing shaders…"
-    };
-    let n = made.min(total);
-    if total == 0 {
-        c.text(276., 148., 16., 400, WHITE, 1., Align::Center, title);
-    } else {
-        c.text(52., 141., 16., 400, WHITE, 1., Align::Left, title);
-        c.text(
-            500.,
-            141.,
-            16.,
-            400,
-            [255, 213, 243],
-            1.,
-            Align::Right,
-            &format!("{}%", n.saturating_mul(100) / total),
-        );
-        c.text(
-            276.,
-            191.,
-            14.,
-            400,
-            [234, 223, 255],
-            0.90,
-            Align::Center,
-            &format!("{n}  /  {total}"),
-        );
-        rect(&mut c, 52, 174, 448, 4, 2, [244, 222, 255], 52);
-        let fill = (448 * n as u128 / total as u128) as u32;
-        for x in 0..fill {
-            let mix = |a: u32, b: u32| ((a * (448 - x) + b * x) / 448) as u8;
-            let pad = u32::from(x == 0 || x + 1 == fill);
-            rect(
-                &mut c,
-                52 + x,
-                174 + pad,
-                1,
-                4 - 2 * pad,
-                0,
-                [mix(183, 255), mix(136, 148), mix(255, 199)],
-                255,
-            );
-        }
-    }
-    c
-}
-
-pub(in crate::overlay) fn startup(made: u64, total: u64) -> Painter {
-    let tr = launcher_tr(
-        std::env::var("JHX_UI_LANG").ok().as_deref(),
-        larp_core::i18n::language(),
-    );
-    let c = pack(card(made, total, tr));
-    Arc::new(move |_, _| Some((c.0, c.1, c.2.clone())))
-}
-
 fn launcher_tr(ui: Option<&str>, fallback: &str) -> bool {
     match ui {
         Some("tr") => true,
@@ -515,28 +439,16 @@ pub(in crate::overlay) fn publish(panel: Panel) {
 
 #[cfg(test)]
 pub(in crate::overlay) fn preview(panel: &Panel) {
-    for (name, c) in [
-        ("f9", plot(panel, shade(0.5))),
-        ("english", card(61716, 84370, false)),
-        ("startup", card(61716, 84370, true)),
-        ("unknown", card(0, 0, false)),
-    ] {
-        assert_eq!(c.px.len(), (c.w * c.h * 4) as usize);
-        assert_eq!(c.px[3], 0);
-        if name != "f9" {
-            assert_eq!(c.px[(120 * 552 + 100) * 4 + 3], 0);
-            assert!(c.px.chunks_exact(4).any(|p| p[3] > 200));
-        }
-        if name == "f9" {
-            assert_eq!(c.px[(420 * 432 + 25) * 4 + 3], 128);
-            assert!(c.px.chunks_exact(4).any(|px| px[3] == 255));
-        }
-        if let Some(dir) = std::env::var_os("JHX_PREVIEW") {
-            std::fs::write(
-                std::path::PathBuf::from(dir).join(format!("{name}.rgba")),
-                straight(&c.px).into_iter().flatten().collect::<Vec<_>>(),
-            )
-            .unwrap();
-        }
+    let c = plot(panel, shade(0.5));
+    assert_eq!(c.px.len(), (c.w * c.h * 4) as usize);
+    assert_eq!(c.px[3], 0);
+    assert_eq!(c.px[(420 * 432 + 25) * 4 + 3], 128);
+    assert!(c.px.chunks_exact(4).any(|px| px[3] == 255));
+    if let Some(dir) = std::env::var_os("JHX_PREVIEW") {
+        std::fs::write(
+            std::path::PathBuf::from(dir).join("f9.rgba"),
+            straight(&c.px).into_iter().flatten().collect::<Vec<_>>(),
+        )
+        .unwrap();
     }
 }

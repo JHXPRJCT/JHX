@@ -1,8 +1,4 @@
-# TrueKeys in JHX
-
-JHX integrates TrueKeys for keyboard and mouse input. The following upstream notes describe the original integration and its paths.
-
-## Upstream integration
+# TrueKeys in Darner
 
 TrueKeys by FiveNine (<https://github.com/FiveNine/truekeys>, version 0.6.2, commit `4393c80`), under the GNU GPL version 3 only
 ([LICENSE](LICENSE)). What it carries from others is in [THIRD-PARTY.md](THIRD-PARTY.md).

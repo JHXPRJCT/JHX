@@ -79,7 +79,8 @@
 //! target, at most the title's own budget ([`loan_ceiling`]), which every
 //! new look at the card in the pause may lower ([`Locked::pause_ceiling`]).
 //! During a deep world reload we retain a minimum working set within the
-//! requested pool (see [`reload_floor`]). GPU heap admission stays separate.
+//! requested pool (see [`reload_floor`]). A tight start above this floor
+//! keeps at most one step within that pool. GPU heap admission stays separate.
 //! The ceiling bounds all the pool's growth in the pause: the budget the
 //! title sees stands at most at it, never under the use ([`Locked::settle`]),
 //! so a hand-out under the lowered budget and the title's own reservations
@@ -239,6 +240,10 @@ static CEILING: AtomicU64 = AtomicU64::new(0);
 /// The count of looks at the card ([`crate::cardmem::room`]) that
 /// [`CEILING`] was last set at.
 static CEILING_LOOK: AtomicU64 = AtomicU64::new(0);
+// Accessed under the pager lock. A pause that starts with less than 1 MiB
+// of card room can deadlock even above the deep reload floor (#1523).
+// Never reopen a ceiling after a later drop in card room.
+static TIGHT_START: AtomicBool = AtomicBool::new(false);
 /// Loans made since the start ([`Locked::lend`]).
 static LOANS: AtomicU64 = AtomicU64::new(0);
 /// What was said in the streaming pause held now ([`SAID_LENT`],
@@ -615,8 +620,21 @@ impl Locked {
             return ceiling;
         }
         let used = self.used();
-        let fresh = loan_ceiling(used, OWN.load(Relaxed), Some(room))
-            .max(reload_floor(LOWERED.load(Relaxed)));
+        let lowered = LOWERED.load(Relaxed);
+        let own = OWN.load(Relaxed);
+        let floor = reload_floor(lowered);
+        if ceiling == 0 {
+            TIGHT_START.store(room < (1 << 20) && floor != 0 && used >= floor && used < lowered, Relaxed);
+        }
+        // Preserve one step of logical progress inside the configured pool.
+        // Taking the minimum with the preceding ceiling below prevents
+        // another step on each sample. If use drains, follow it down.
+        let reserve = if TIGHT_START.load(Relaxed) {
+            used.saturating_add(LOAN_STEP).min(lowered).min(own) & !0xffff
+        } else {
+            0
+        };
+        let fresh = loan_ceiling(used, own, Some(room)).max(floor).max(reserve);
         let ceiling = if ceiling == 0 { fresh } else { ceiling.min(fresh).max(used) };
         CEILING.store(ceiling, Relaxed);
         CEILING_LOOK.store(look, Relaxed);
@@ -670,6 +688,7 @@ impl Locked {
                 return Pause::Off;
             }
             CEILING.store(0, Relaxed);
+            TIGHT_START.store(false, Relaxed);
             let events = PAUSE_SAID.swap(0, Relaxed);
             if events & SAID_HELD != 0 && crate::dynamic::enabled() {
                 RESUMED.store(true, Relaxed);
@@ -710,6 +729,7 @@ impl Locked {
                 tracing::info!(
                     card_room_mb = mb(room),
                     reload_floor_mb = mb(reload_floor(lowered)),
+                    tight_start = TIGHT_START.load(Relaxed),
                     "streamed memory: the title holds the game for the streaming around a point with {} MB of its \
                      pool in use: its budget stands at {} MB in this pause, under the {} MB asked for",
                     mb(used),
@@ -2093,6 +2113,31 @@ mod tests {
     }
 
     #[test]
+    fn console_transition_at_zero_room_can_start_without_ratchet() {
+        let used = 2086 * MIB + 15 * 65536;
+        let _serial = title_of_statics(used, 3500 * MIB);
+        let t = Locked::take();
+        T_PAUSE.store(STREAMING_PAUSE, Relaxed);
+        crate::cardmem::set_room(Some(0));
+        t.settle();
+        let limit = t.budget();
+        assert!(t.lend(8 * MIB), "a new batch must fit during the transition");
+        assert!(limit <= used + LOAN_STEP && limit <= 3500 * MIB);
+        for room in [0, 64, 0, 4096, 0] {
+            T_USED.fetch_add(8 * MIB, Relaxed);
+            crate::cardmem::set_room(Some(room * MIB));
+            t.settle();
+            assert_eq!(t.budget(), limit);
+        }
+        assert!(!t.lend(LOAN_STEP));
+        assert_eq!(LOANS.load(Relaxed), 0);
+        T_PAUSE.store(0, Relaxed);
+        t.settle();
+        assert_eq!(t.budget(), 3500 * MIB);
+        assert_eq!(CEILING.load(Relaxed), 0);
+    }
+
+    #[test]
     fn reload_can_stream_after_the_old_world_drains_with_zero_card_room() {
         for used in [636 * MIB, 778 * MIB + 15 * 65536] {
             let _serial = title_of_statics(used, 3500 * MIB);
@@ -2119,18 +2164,25 @@ mod tests {
     }
 
     #[test]
-    fn reload_floor_is_bounded_and_keeps_normal_streaming_pauses_unchanged() {
+    fn reload_floor_and_tight_start_are_bounded_by_the_configured_pool() {
         assert_eq!(reload_floor(0), 0);
         assert_eq!(reload_floor(512 * MIB), 0);
         assert_eq!(reload_floor(8192 * MIB), 2048 * MIB);
         assert_eq!(reload_floor(3500 * MIB + 65536), 1750 * MIB);
-        for used in [2167 * MIB, 2442 * MIB] {
+        for used in [2167 * MIB, 2442 * MIB, 3499 * MIB] {
             let _serial = title_of_statics(used, 3500 * MIB);
             let t = Locked::take();
             T_PAUSE.store(STREAMING_PAUSE, Relaxed);
             crate::cardmem::set_room(Some(0));
             t.settle();
-            assert_eq!(t.budget(), used);
+            assert_eq!(t.budget(), (used + LOAN_STEP).min(3500 * MIB));
+            T_PAUSE.store(0, Relaxed);
+            t.settle();
+            assert!(!TIGHT_START.load(Relaxed));
+            T_PAUSE.store(STREAMING_PAUSE, Relaxed);
+            crate::cardmem::set_room(Some(2 * MIB));
+            t.settle();
+            assert_eq!(t.budget(), (used + 2 * MIB).min(3500 * MIB));
         }
     }
 
@@ -2829,6 +2881,9 @@ mod tests {
                     let Some(r) = room else { continue };
                     assert!(budget <= (ceiling & !0xFFFF).max(up(used)), "{at}: the budget over the ceiling");
                     let most = (own.min(held_since_look + r) & !0xFFFF).max(held_since_look);
+                    let most = if TIGHT_START.load(Relaxed) {
+                        most.max((held_since_look + LOAN_STEP).min(lowered))
+                    } else { most };
                     assert!(ceiling != 0 && ceiling <= most, "{at}: the ceiling past the use and the room ({most:#x})");
                     if last.0 == run {
                         assert!(ceiling <= last.1, "{at}: the ceiling rose within a pause");

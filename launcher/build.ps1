@@ -22,7 +22,7 @@ if($Test){$args2+='/define:TEST';$refs+=@("/r:$fx\WPF\UIAutomationTypes.dll","/r
 if(!(Test-Path -LiteralPath 'jhx.ico')){throw 'Missing JX icon'}
 $args2+='/win32icon:jhx.ico'
 if((Get-Content -Raw -LiteralPath JHX.cs) -notmatch 'const string ReleaseNumber="(\d+\.\d+\.\d+(?:\.\d+)?)"'){throw 'Missing JHX release number'}
-$launcher=if($Test -or $UpdatePackage){'JHXlauncher.exe'}else{"JHX $($Matches[1]).exe"}
+$launcher='JHXlauncher.exe'
 dotnet $compiler.FullName /nologo /target:winexe /platform:x64 /optimize+ /langversion:latest /nostdlib /utf8output @args2 @refs /resource:story.tsv /resource:bench.tsv /resource:defaults.ini /resource:styles.xaml /resource:options.tsv "/out:$Dest\$launcher" *.cs
 if($LASTEXITCODE){throw 'Build failed'}
 'JHX-BUILD-1'|Set-Content "$Dest\JHX.id" -Encoding ascii
